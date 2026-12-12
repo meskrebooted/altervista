@@ -37,3 +37,5 @@ jobs:
             **/.github/**
             **/README.md
             **/.gitignore
+            **/config.php
+            **/mockaroo_import.php
