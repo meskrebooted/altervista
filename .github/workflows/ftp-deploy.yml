@@ -17,10 +17,13 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         if: env.FTP_PASSWORD == ''
         run: |
-          echo "::warning::Secret FTP_PASSWORD non impostato: deploy saltato."
+          echo "::warning::Secret FTP_PASSWORD non impostato: deploy saltato. Aggiungi il secret in Settings -> Secrets and variables -> Actions."
           exit 0
 
       - name: Carica file via FTP
+        env:
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        if: env.FTP_PASSWORD != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ftp.mesko.altervista.org
