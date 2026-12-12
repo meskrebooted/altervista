@@ -30,7 +30,10 @@ jobs:
           username: mesko
           password: ${{ secrets.FTP_PASSWORD }}
           exclude: |
+            **/.git
+            **/.git/**
             **/.git*
+            **/.git*/**
             **/.github/**
             **/README.md
             **/.gitignore
