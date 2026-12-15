@@ -46,23 +46,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 } else {
-    $sql = 'SELECT name,address,salary,image FROM employees WHERE id=?';
-    if ($stmt = mysqli_prepare($link, $sql)) {
-        mysqli_stmt_bind_param($stmt, 'i', $id);
-        mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
-        if ($row = mysqli_fetch_assoc($result)) {
-            $name = $row['name'];
-            $address = $row['address'];
-            $salary = $row['salary'];
-            $image = $row['image'];
-        } else {
-            mysqli_stmt_close($stmt);
-            mysqli_close($link);
-            header('Location: error.php');
-            exit;
-        }
-        mysqli_stmt_close($stmt);
+    // $id è convertito a intero sopra; carica i dati prima di mostrare il form.
+    $result = mysqli_query($link, "SELECT name, address, salary, image FROM employees WHERE id=" . (int)$id . " LIMIT 1");
+    if ($result && ($row = mysqli_fetch_assoc($result))) {
+        $name = (string)($row['name'] ?? '');
+        $address = (string)($row['address'] ?? '');
+        $salary = (string)($row['salary'] ?? '');
+        $image = (string)($row['image'] ?? '');
+        mysqli_free_result($result);
+    } else {
+        if ($result) mysqli_free_result($result);
+        mysqli_close($link);
+        header('Location: error.php');
+        exit;
     }
 }
 ?>
