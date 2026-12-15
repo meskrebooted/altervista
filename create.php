@@ -4,12 +4,7 @@ $pageTitle = 'Nuovo Dipendente';
 $pageHeading = 'Nuovo Dipendente';
 require_once 'auth_check.php';
 
-/* Regex originali di controllo input (shared con update.php) */
-define('NAME_RE',    '/^[\p{L}][\p{L}\s\'\x{2019}.-]{1,99}$/u');
-define('ADDRESS_RE', '/^(?=.*\d)[\p{L}0-9\s,.\'\x{2019}-]{5,255}$/u');
-define('SALARY_RE',  '/^\d{1,7}(\.\d{1,2})?$/');
-define('IMAGE_RE',   '/^(https?:\/\/\S+|uploads\/[\w.-]+)$/iu');
-
+/* Nessuna regex di controllo: campi liberi */
 require_once "config.php";
 
 $name = $address = $salary = $image = "";
@@ -19,27 +14,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = trim($_POST["name"] ?? "");
     if ($name === "") {
         $name_err = "Inserisci il nome.";
-    } elseif (!preg_match(NAME_RE, $name)) {
-        $name_err = "Nome non valido: almeno 2 caratteri, solo lettere, spazi, apostrofi e punti (regex: " . NAME_RE . ").";
     }
 
     $address = trim($_POST["address"] ?? "");
     if ($address === "") {
         $address_err = "Inserisci l'indirizzo.";
-    } elseif (!preg_match(ADDRESS_RE, $address)) {
-        $address_err = "Indirizzo non valido: deve contenere almeno un numero civico (regex: " . ADDRESS_RE . ").";
     }
 
     $salary = trim($_POST["salary"] ?? "");
     if ($salary === "") {
         $salary_err = "Inserisci lo stipendio.";
-    } elseif (!preg_match(SALARY_RE, $salary)) {
-        $salary_err = "Stipendio non valido: massimo 2 decimali, es. 25000.00 (regex: " . SALARY_RE . ").";
     }
 
     $image = trim($_POST["image"] ?? "");
-    if ($image !== "" && !preg_match(IMAGE_RE, $image)) {
-        $image_err = "Immagine non valida: solo URL http(s) o path uploads/ (regex: " . IMAGE_RE . ").";
+    if ($image !== "" && !filter_var($image, FILTER_VALIDATE_URL)) {
+        $image_err = "Immagine non valida: inserisci un URL valido.";
     }
 
     if ($name_err === "" && $address_err === "" && $salary_err === "" && $image_err === "") {
@@ -65,7 +54,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php require_once 'header.php'; ?>
 <div class="form-card">
     <h4><i class="fa fa-plus"></i> Nuovo Dipendente</h4>
-    <p class="text-muted small">Tutti i campi sono controllati con <strong>regex originali</strong>: nome, indirizzo con numero civico, stipendio decimale, URL immagine.</p>
+    <p class="text-muted small">Campi liberi (nessun controllo regex).</p>
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
         <div class="form-group">
             <label>Nome <span class="text-danger">*</span></label>
@@ -86,7 +75,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <label>URL Immagine (opzionale)</label>
             <input type="text" name="image" class="form-control <?php echo (!empty($image_err)) ? 'is-invalid' : ''; ?>" placeholder="https://robohash.org/mario.png" value="<?php echo htmlspecialchars($image); ?>">
             <span class="invalid-feedback"><?php echo $image_err; ?></span>
-            <small class="form-text text-muted">Solo link/path, nessun BLOB.</small>
+            <small class="form-text text-muted">Solo link, nessun BLOB.</small>
         </div>
         <div class="form-group">
             <label>Oppure carica un'immagine (opzionale)</label>
