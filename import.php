@@ -24,10 +24,17 @@ if($_SERVER["REQUEST_METHOD"] == "POST" && isset($_FILES["csv_file"]) && $_FILES
                 $import_err = "File CSV vuoto o illeggibile.";
             } else{
                 $header = array_map(fn($h) => trim(strtolower(preg_replace('/^\xEF\xBB\xBF/', '', $h))), $header);
-                $nameIdx = array_search("name", $header);
-                $addressIdx = array_search("address", $header);
-                $salaryIdx = array_search("salary", $header);
-                $imageIdx = array_search("image", $header);
+                $findCol = function(array $names) use ($header) {
+                    foreach($names as $name){
+                        $idx = array_search($name, $header, true);
+                        if($idx !== false) return $idx;
+                    }
+                    return false;
+                };
+                $nameIdx = $findCol(["name", "nome", "full name"]);
+                $addressIdx = $findCol(["address", "indirizzo", "street address"]);
+                $salaryIdx = $findCol(["salary", "stipendio"]);
+                $imageIdx = $findCol(["image", "avatar", "immagine", "picture"]);
 
                 if($nameIdx === false || $addressIdx === false || $salaryIdx === false){
                     $import_err = "Il CSV deve contenere le colonne: name, address, salary (image opzionale).";

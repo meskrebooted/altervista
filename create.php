@@ -27,19 +27,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     $image = trim($_POST["image"] ?? "");
-    // Accetta URL http(s) O path uploads/ (da caricamento locale)
-    $isValidImage = false;
-    if ($image !== "") {
-        if (filter_var($image, FILTER_VALIDATE_URL)) {
-            $isValidImage = true;
-        }
-        // Accetta anche path uploads/ come https://... o uploads/filename
-        if (preg_match("/^uploads\//i", $image)) {
-            $isValidImage = true;
-        }
-    }
-    if ($image !== "" && !$isValidImage) {
-        $image_err = "Immagine non valida: inserisci un URL http(s) o un path uploads/.";
+    if ($image !== "" && !filter_var($image, FILTER_VALIDATE_URL) && !preg_match('/^uploads\/[^\s]+$/i', $image)) {
+        $image_err = "Immagine non valida: inserisci un URL http(s) oppure usa il caricamento locale.";
     }
 
     if ($name_err === "" && $address_err === "" && $salary_err === "" && $image_err === "") {
@@ -110,7 +99,7 @@ function uploadImage(input){
                 document.querySelector("input[name=image]").value = data.path;
                 const img=document.getElementById("previewImg");
                 img.src=data.path; img.style.display="block";
-            }else{ alert(data.error); }
+            }else{ alert(data.error || "Errore caricamento"); }
         }).catch(()=>alert("Errore caricamento."));
     }
 }

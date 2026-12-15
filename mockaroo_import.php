@@ -43,92 +43,65 @@ $fields = [
     ["name" => "image",   "type" => "Avatar"],
 ];
 
-$url = "https://api.mockaroo.com/api/generate.csv?key=" . urlencode(MOCKAROO_KEY) . "&count=" . $count;
+$url = "https://api.mockaroo.com/api/generate.json?key=" . urlencode(MOCKAROO_KEY) . "&count=" . $count . "&array=true";
 
-$csv = false;
+$json = false;
 $status = 0;
 
-// Prova GET (standard Mockaroo)
 if(function_exists('curl_init')){
-    $ch = curl_init($url . "&format=csv");
+    $ch = curl_init($url);
     curl_setopt_array($ch, [
-        CURLOPT_POST           => false,
-        CURLOPT_HTTPHEADER     => ["User-Agent: Mozilla/5.0"],
+        CURLOPT_POST           => true,
+        CURLOPT_POSTFIELDS     => json_encode($fields),
+        CURLOPT_HTTPHEADER     => ["Content-Type: application/json", "Accept: application/json", "User-Agent: Mozilla/5.0"],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT        => 30,
         CURLOPT_CONNECTTIMEOUT => 15,
         CURLOPT_FOLLOWLOCATION => true,
     ]);
-    $csv    = curl_exec($ch);
-    $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $json = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
 }
 
-if(($csv === false || $status !== 200) && ini_get('allow_url_fopen')){
-    $csv = @file_get_contents($url . "&format=csv");
-    $status = ($csv !== false && $csv !== '') ? 200 : 0;
+if(($json === false || $status !== 200) && ini_get('allow_url_fopen')){
+    $ctx = stream_context_create(['http'=>[
+        'method'=>'POST',
+        'header'=>"Content-Type: application/json\r\nAccept: application/json\r\n",
+        'content'=>json_encode($fields),
+        'timeout'=>30,
+        'ignore_errors'=>true,
+    ]]);
+    $json = @file_get_contents($url, false, $ctx);
+    if(isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $m)) $status=(int)$m[1];
 }
 
-if($csv === false || $status !== 200){
-    // Debug aggiuntivo
-    if($csv !== false){
-        file_put_contents("debug_mockaroo.txt", "Status: $status\nCSV length: " . strlen($csv) . "\nFirst 500 chars:\n" . substr($csv, 0, 500));
-    }
+if($json === false || $status !== 200){
+    file_put_contents(__DIR__ . '/debug_mockaroo.txt', "Status: $status\nResponse:\n" . (is_string($json) ? substr($json, 0, 2000) : 'no response'));
     back("import_error=api");
 }
 
-$stream = fopen("php://temp", "r+");
-fwrite($stream, $csv);
-rewind($stream);
-
-$header = fgetcsv($stream);
-if(!$header){
+$records = json_decode($json, true);
+if(!is_array($records) || $records === []){
+    file_put_contents(__DIR__ . '/debug_mockaroo.txt', "JSON received but not usable:\n" . substr($json, 0, 2000));
     back("import_error=parse");
 }
-$header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]);
-$col = array_flip(array_map("trim", $header));
-
-foreach(["name", "address", "salary"] as $needed){
-    if(!isset($col[$needed])){
-        back("import_error=parse");
-    }
-}
-$hasImage = isset($col["image"]);
 
 $stmt = mysqli_prepare($link, "INSERT INTO employees (name, address, salary, image) VALUES (?, ?, ?, ?)");
-if(!$stmt){
-    back("import_error=db");
-}
+if(!$stmt) back("import_error=db");
 mysqli_stmt_bind_param($stmt, "ssds", $name, $address, $salary, $image);
-
 mysqli_begin_transaction($link);
 $inserted = 0;
-$i = 0;
-
-while(($row = fgetcsv($stream)) !== false){
-    if(count($row) < count($header)){
-        continue;
-    }
-    $name    = trim($row[$col["name"]]);
-    $address = trim($row[$col["address"]]);
-    $salary  = (float) $row[$col["salary"]];
-    $i++;
-
-    /* Immagine: usa quella di Mockaroo se presente, altrimenti genera
-       un avatar random dal web (pravatar.cc) ancorato al record */
-    $image = $hasImage ? trim($row[$col["image"]]) : "";
-    if($image === ""){
-        $image = "https://i.pravatar.cc/200?u=" . md5($name . $i . microtime());
-    }
-
-    mysqli_stmt_execute($stmt);
-    $inserted++;
+foreach($records as $i => $record){
+    $name = trim((string)($record['name'] ?? ''));
+    $address = trim((string)($record['address'] ?? ''));
+    $salary = (float)($record['salary'] ?? 0);
+    $image = trim((string)($record['image'] ?? ''));
+    if($name === '' && $address === '') continue;
+    if($image === '') $image = 'https://i.pravatar.cc/200?u=' . md5($name . ($i + 1) . microtime());
+    if(mysqli_stmt_execute($stmt)) $inserted++;
 }
-
 mysqli_commit($link);
 mysqli_stmt_close($stmt);
-
-fclose($stream);
 mysqli_close($link);
-
 back("imported=" . $inserted);

@@ -34,6 +34,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_FILES["immagine"]) && $_FIL
         if (move_uploaded_file($file["tmp_name"], $dest)) {
             $response["success"] = true;
             $response["path"] = "uploads/" . $name;
+            $response["url"] = rtrim((isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ? "https://" : "http://", "/") . "://";
+            $host = $_SERVER["HTTP_HOST"] ?? "";
+            $base = rtrim(dirname($_SERVER["SCRIPT_NAME"] ?? "/"), "/");
+            $response["url"] = ((isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== "off") ? "https://" : "http://") . $host . ($base === "" ? "" : $base) . "/" . $response["path"];
         } else {
             $response["error"] = "Errore salvataggio file.";
         }
