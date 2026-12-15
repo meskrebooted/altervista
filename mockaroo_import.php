@@ -48,12 +48,12 @@ $url = "https://api.mockaroo.com/api/generate.csv?key=" . urlencode(MOCKAROO_KEY
 $csv = false;
 $status = 0;
 
+// Prova GET (standard Mockaroo)
 if(function_exists('curl_init')){
-    $ch = curl_init($url);
+    $ch = curl_init($url . "&format=csv");
     curl_setopt_array($ch, [
-        CURLOPT_POST           => true,
-        CURLOPT_POSTFIELDS     => json_encode($fields),
-        CURLOPT_HTTPHEADER     => ["Content-Type: application/json", "User-Agent: Mozilla/5.0"],
+        CURLOPT_POST           => false,
+        CURLOPT_HTTPHEADER     => ["User-Agent: Mozilla/5.0"],
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT        => 30,
         CURLOPT_CONNECTTIMEOUT => 15,
@@ -61,28 +61,12 @@ if(function_exists('curl_init')){
     ]);
     $csv    = curl_exec($ch);
     $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    // Debug: salva risposta per investigare
-    if($status !== 200 && $csv !== false){
-        file_put_contents("debug_mockaroo.txt", "Status: $status\nRaw response:\n$csv");
-    }
     curl_close($ch);
 }
 
 if(($csv === false || $status !== 200) && ini_get('allow_url_fopen')){
-    $ctx = stream_context_create([
-        'http' => [
-            'method'  => 'POST',
-            'header'  => "Content-Type: application/json\r\nUser-Agent: Mozilla/5.0\r\n",
-            'content' => json_encode($fields),
-            'timeout' => 30,
-        ],
-    ]);
-    $csv = @file_get_contents($url, false, $ctx);
-    $status = $csv === false ? 0 : 200;
-    // Debug: salva risposta per investigare
-    if($status !== 200 && $csv !== false && $csv !== ''){
-        file_put_contents("debug_mockaroo.txt", "Status: $status\nRaw response:\n$csv");
-    }
+    $csv = @file_get_contents($url . "&format=csv");
+    $status = ($csv !== false && $csv !== '') ? 200 : 0;
 }
 
 if($csv === false || $status !== 200){
