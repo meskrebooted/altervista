@@ -61,6 +61,10 @@ if(function_exists('curl_init')){
     ]);
     $csv    = curl_exec($ch);
     $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    // Debug: salva risposta per investigare
+    if($status !== 200 && $csv !== false){
+        file_put_contents("debug_mockaroo.txt", "Status: $status\nRaw response:\n$csv");
+    }
     curl_close($ch);
 }
 
@@ -75,9 +79,17 @@ if(($csv === false || $status !== 200) && ini_get('allow_url_fopen')){
     ]);
     $csv = @file_get_contents($url, false, $ctx);
     $status = $csv === false ? 0 : 200;
+    // Debug: salva risposta per investigare
+    if($status !== 200 && $csv !== false && $csv !== ''){
+        file_put_contents("debug_mockaroo.txt", "Status: $status\nRaw response:\n$csv");
+    }
 }
 
 if($csv === false || $status !== 200){
+    // Debug aggiuntivo
+    if($csv !== false){
+        file_put_contents("debug_mockaroo.txt", "Status: $status\nCSV length: " . strlen($csv) . "\nFirst 500 chars:\n" . substr($csv, 0, 500));
+    }
     back("import_error=api");
 }
 
