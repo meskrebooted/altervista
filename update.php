@@ -27,8 +27,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     }
 
     $image = trim($_POST["image"] ?? "");
-    if ($image !== "" && !filter_var($image, FILTER_VALIDATE_URL)) {
-        $image_err = "Immagine non valida: inserisci un URL valido.";
+    // Accetta URL http(s) O path uploads/ (da caricamento locale)
+    $isValidImage = false;
+    if ($image !== "") {
+        if (filter_var($image, FILTER_VALIDATE_URL)) {
+            $isValidImage = true;
+        }
+        // Accetta anche path uploads/ come https://... o uploads/filename
+        if (preg_match("/^uploads\//i", $image)) {
+            $isValidImage = true;
+        }
+    }
+    if ($image !== "" && !$isValidImage) {
+        $image_err = "Immagine non valida: inserisci un URL http(s) o un path uploads/.";
     }
 
     if ($name_err === "" && $address_err === "" && $salary_err === "" && $image_err === "") {
