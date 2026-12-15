@@ -1,7 +1,7 @@
 <?php
 session_start();
 $pageTitle = 'Home';
-$pageHeading = 'Dipendenti';
+$pageHeading = 'Amanti di Adam';
 require_once 'header.php';
 require_once "config.php";
 
@@ -13,7 +13,7 @@ $errors = [
     'auth'  => 'Accesso richiesto per importare dati.',
 ];
 if(isset($_GET['imported'])){
-    echo '<div class="flash flash-ok">' . (int) $_GET['imported'] . ' dipendenti importati da Mockaroo.</div>';
+    echo '<div class="flash flash-ok">' . (int) $_GET['imported'] . ' amanti di Adam importati da Mockaroo.</div>';
 } elseif(isset($_GET['import_error']) && isset($errors[$_GET['import_error']])){
     echo '<div class="flash flash-err">' . $errors[$_GET['import_error']] . '</div>';
 }
@@ -69,9 +69,9 @@ $isLogged = !empty($_SESSION['user_id']);
             <button type="submit" class="btn-import"><i class="fa fa-download"></i> Importa da Mockaroo</button>
         </form>
         <a href="import.php" class="btn-import" style="text-decoration:none;"><i class="fa fa-file-text-o"></i> Importa da CSV</a>
-        <a href="create.php" class="btn-add"><i class="fa fa-plus"></i> Nuovo Dipendente</a>
+        <a href="create.php" class="btn-add"><i class="fa fa-plus"></i> Nuovo Amante di Adam</a>
     <?php else: ?>
-        <a href="login.php" class="btn btn-primary btn-sm"><i class="fa fa-sign-in"></i> Accedi per gestire i dipendenti</a>
+        <a href="login.php" class="btn btn-primary btn-sm"><i class="fa fa-sign-in"></i> Accedi per gestire gli amanti di Adam</a>
     <?php endif; ?>
 </div>
 
@@ -120,7 +120,7 @@ $isLogged = !empty($_SESSION['user_id']);
     }
 ?>
 <div class="pager-wrap">
-    <div class="pager-info">Mostrando <strong><?php echo $from; ?></strong>&ndash;<strong><?php echo $to; ?></strong> di <strong><?php echo $total; ?></strong></div>
+    <div class="pager-info">Mostrando <strong><?php echo $from; ?></strong>&ndash;<strong><?php echo $to; ?></strong> di <strong><?php echo $total; ?></strong> amanti di Adam</div>
     <?php if($totalPages > 1): ?>
     <ul class="pager" aria-label="Paginazione">
         <?php if($page > 1): ?>
@@ -148,5 +148,9 @@ $isLogged = !empty($_SESSION['user_id']);
     <?php endif; ?>
 </div>
 <?php endif; ?>
+
+<div style="text-align:center; margin-top:1rem; font-size:0.9rem; color:#5b6675;">
+    Totale registri: <strong><?php echo $total; ?></strong>
+</div>
 
 <?php require_once 'footer.php'; ?>
