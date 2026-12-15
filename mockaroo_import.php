@@ -37,16 +37,14 @@ if(MOCKAROO_KEY === "" || MOCKAROO_KEY === "INSERISCI_LA_TUA_API_KEY"){
 $count = isset($_POST["count"]) ? (int) $_POST["count"] : 1000;
 $count = min(max($count, 1), MAX_ROWS);
 
-/* Tipi Mockaroo (docs.mockaroo.com, oltre 150 tipi):
+/* Tipi Mockaroo:
    - Full Name      -> nome completo
-   - Street Address -> indirizzo con numero civico
-   - Number         -> stipendio (min/max)
-   - Avatar         -> URL di immagine profilo random presa dal web */
+   - Street Address -> indirizzo
+   - Number         -> stipendio */
 $fields = [
     ["name" => "name",    "type" => "Full Name"],
     ["name" => "address", "type" => "Street Address"],
     ["name" => "salary",  "type" => "Number", "min" => 20000, "max" => 90000, "decimals" => 0],
-    ["name" => "image",   "type" => "Avatar"],
 ];
 
 $url = "https://api.mockaroo.com/api/generate.json?key=" . urlencode(MOCKAROO_KEY) . "&count=" . $count . "&array=true";
