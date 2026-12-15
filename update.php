@@ -46,20 +46,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 } else {
-    // $id è convertito a intero sopra; carica i dati prima di mostrare il form.
-    $result = mysqli_query($link, "SELECT name, address, salary, image FROM employees WHERE id=" . (int)$id . " LIMIT 1");
-    if ($result && ($row = mysqli_fetch_assoc($result))) {
-        $name = (string)($row['name'] ?? '');
-        $address = (string)($row['address'] ?? '');
-        $salary = (string)($row['salary'] ?? '');
-        $image = (string)($row['image'] ?? '');
-        mysqli_free_result($result);
-    } else {
-        if ($result) mysqli_free_result($result);
+    // Usa la stessa query preparata della pagina Dettaglio: i record esistenti
+    // devono essere caricati prima di mostrare il modulo di modifica.
+    $stmt = mysqli_prepare($link, 'SELECT * FROM employees WHERE id = ?');
+    if (!$stmt) {
         mysqli_close($link);
         header('Location: error.php');
         exit;
     }
+    mysqli_stmt_bind_param($stmt, 'i', $id);
+    if (mysqli_stmt_execute($stmt)) {
+        $result = mysqli_stmt_get_result($stmt);
+        if ($result && mysqli_num_rows($result) === 1) {
+            $row = mysqli_fetch_assoc($result);
+            $name = (string)$row['name'];
+            $address = (string)$row['address'];
+            $salary = (string)$row['salary'];
+            $image = (string)($row['image'] ?? '');
+            mysqli_free_result($result);
+        } else {
+            if ($result) mysqli_free_result($result);
+            mysqli_stmt_close($stmt);
+            mysqli_close($link);
+            header('Location: error.php');
+            exit;
+        }
+    } else {
+        mysqli_stmt_close($stmt);
+        mysqli_close($link);
+        header('Location: error.php');
+        exit;
+    }
+    mysqli_stmt_close($stmt);
 }
 ?>
 <?php require_once 'header.php'; ?>
