@@ -12,7 +12,7 @@ if (empty($_SESSION['user_id'])) {
 require_once "config.php";
 
 /* Inserisci qui la tua API Key di Mockaroo (mockaroo.com -> API key) */
-const MOCKAROO_KEY = "INSERISCI_API_KEY_MOCKAROO";
+const MOCKAROO_KEY = "fe7132a0";
 const MAX_ROWS     = 1000;
 
 function back($query = ""){
