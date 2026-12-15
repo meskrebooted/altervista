@@ -11,9 +11,15 @@ if (empty($_SESSION['user_id'])) {
 
 require_once "config.php";
 
-/* Inserisci qui la tua API Key di Mockaroo (mockaroo.com -> API key) */
-const MOCKAROO_KEY = "fe7132a0";
-const MAX_ROWS     = 1000;
+/* La chiave viene generata solo nel runner di deploy da un GitHub Secret. */
+if (!is_file(__DIR__ . '/mockaroo_config.php')) {
+    back("import_error=key");
+}
+require_once __DIR__ . '/mockaroo_config.php';
+if (!defined('MOCKAROO_KEY') || MOCKAROO_KEY === '') {
+    back("import_error=key");
+}
+const MAX_ROWS = 1000;
 
 function back($query = ""){
     header("Location: index.php" . ($query ? "?" . $query : ""));

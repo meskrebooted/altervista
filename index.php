@@ -6,7 +6,7 @@ require_once 'header.php';
 require_once "config.php";
 
 $errors = [
-    'key'   => 'Aggiungi la tua API Key di Mockaroo in mockaroo_import.php.',
+    'key'   => 'Configura il secret MOCKAROO_API_KEY nelle impostazioni GitHub Actions e rilancia il deploy.',
     'api'   => 'Mockaroo non ha risposto correttamente. Verifica la chiave API.',
     'parse' => 'Il CSV ricevuto da Mockaroo non &egrave; valido.',
     'db'    => 'Errore durante il salvataggio nel database.',

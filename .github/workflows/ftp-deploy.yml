@@ -12,18 +12,32 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verifica secret FTP
+      - name: Verifica secret necessari
         env:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        if: env.FTP_PASSWORD == ''
+          MOCKAROO_API_KEY: ${{ secrets.MOCKAROO_API_KEY }}
         run: |
-          echo "::warning::Secret FTP_PASSWORD non impostato: deploy saltato. Aggiungi il secret in Settings -> Secrets and variables -> Actions."
-          exit 0
+          if [ -z "$FTP_PASSWORD" ]; then
+            echo "::error::Manca il secret FTP_PASSWORD. Deploy interrotto."
+            exit 1
+          fi
+          if [ -z "$MOCKAROO_API_KEY" ]; then
+            echo "::error::Manca il secret MOCKAROO_API_KEY. Deploy interrotto."
+            exit 1
+          fi
+          if ! [[ "$MOCKAROO_API_KEY" =~ ^[A-Za-z0-9_-]+$ ]]; then
+            echo "::error::MOCKAROO_API_KEY ha un formato inatteso. Verifica il secret senza stamparlo nei log."
+            exit 1
+          fi
+
+      - name: Prepara configurazione Mockaroo temporanea
+        env:
+          MOCKAROO_API_KEY: ${{ secrets.MOCKAROO_API_KEY }}
+        run: |
+          printf "<?php\ndefine('MOCKAROO_KEY', '%s');\n" "$MOCKAROO_API_KEY" > mockaroo_config.php
+          chmod 600 mockaroo_config.php
 
       - name: Carica file via FTP
-        env:
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-        if: env.FTP_PASSWORD != ''
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ftp.mesko.altervista.org
@@ -38,4 +52,5 @@ jobs:
             **/README.md
             **/.gitignore
             **/config.php
-            **/mockaroo_import.php
+            **/uploads/**
+            **/debug_mockaroo.txt
