@@ -9,6 +9,7 @@ require_once "config.php";
 
 $name = $address = $salary = $image = "";
 $name_err = $address_err = $salary_err = $image_err = "";
+$save_err = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = trim($_POST["name"] ?? "");
@@ -45,7 +46,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 header("Location: index.php");
                 exit;
             }
+            $save_err = "Errore database durante il salvataggio: " . mysqli_stmt_error($stmt);
             mysqli_stmt_close($stmt);
+        } else {
+            $save_err = "Errore database durante la preparazione: " . mysqli_error($link);
         }
     }
     mysqli_close($link);
@@ -55,6 +59,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <div class="form-card">
     <h4><i class="fa fa-plus"></i> Nuovo Dipendente</h4>
     <p class="text-muted small">Campi liberi (nessun controllo regex).</p>
+    <?php if ($save_err !== ""): ?>
+        <div class="flash flash-err"><?php echo htmlspecialchars($save_err); ?></div>
+    <?php endif; ?>
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
         <div class="form-group">
             <label>Nome <span class="text-danger">*</span></label>
