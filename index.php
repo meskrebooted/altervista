@@ -54,24 +54,24 @@ $result = mysqli_stmt_get_result($stmt);
 $isLogged = !empty($_SESSION['user_id']);
 ?>
 
-<form action="" method="get" class="search-form d-flex align-items-center gap-2 mb-3" role="search">
-    <input type="text" name="search" class="search-input" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cerca per nome o indirizzo&hellip;">
+<form action="" method="get" class="search-form d-flex align-items-center gap-2" role="search">
+    <input type="search" name="search" class="search-input" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cerca per nome o indirizzo&hellip;" aria-label="Cerca per nome o indirizzo">
     <button type="submit" class="btn-search">Cerca</button>
     <?php if($search !== ''): ?>
-        <a href="index.php" class="btn btn-outline-secondary btn-sm">Annulla</a>
+        <a href="index.php" class="btn btn-outline-secondary">Annulla</a>
     <?php endif; ?>
 </form>
 
-<div style="display:flex; gap:.75rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
     <?php if ($isLogged): ?>
         <form action="mockaroo_import.php" method="post" class="import-form d-flex align-items-center gap-2">
-            <input type="number" name="count" class="import-select" value="1000" min="1" max="1000" required>
-            <button type="submit" class="btn-import"><i class="fa fa-download"></i> Importa da Mockaroo</button>
+            <input type="number" name="count" class="import-select" value="1000" min="1" max="1000" required aria-label="Numero di record da importare">
+            <button type="submit" class="btn-import"><i class="fa fa-download" aria-hidden="true"></i> Importa da Mockaroo</button>
         </form>
-        <a href="import.php" class="btn-import" style="text-decoration:none;"><i class="fa fa-file-text-o"></i> Importa da CSV</a>
-        <a href="create.php" class="btn-add"><i class="fa fa-plus"></i> Nuovo Amante di Adam</a>
+        <a href="import.php" class="btn-import"><i class="fa fa-file-text-o" aria-hidden="true"></i> Importa da CSV</a>
+        <a href="create.php" class="btn-add"><i class="fa fa-plus" aria-hidden="true"></i> Nuovo Amante di Adam</a>
     <?php else: ?>
-        <a href="login.php" class="btn btn-primary btn-sm"><i class="fa fa-sign-in"></i> Accedi per gestire gli amanti di Adam</a>
+        <a href="login.php" class="btn btn-primary">Accedi per gestire gli amanti di Adam</a>
     <?php endif; ?>
 </div>
 
@@ -83,17 +83,18 @@ $isLogged = !empty($_SESSION['user_id']);
             echo "<tbody>";
             while($row = mysqli_fetch_array($result)){
                 $img = trim($row['image'] ?? '');
+                $imageUrl = $img !== '' ? $img : 'https://i.pravatar.cc/200?u=' . urlencode($row['name']) . (int) $row['id'];
                 echo "<tr>";
                     echo "<td>" . (int) $row['id'] . "</td>";
-                    echo "<td><img src='" . htmlspecialchars($img !== '' ? $img : 'https://i.pravatar.cc/96?u=' . urlencode($row['name']) . (int) $row['id']) . "' class='img-thumb' alt='img'></td>";
+                    echo "<td><img src='" . htmlspecialchars($imageUrl) . "' class='img-thumb' alt='Foto di " . htmlspecialchars($row['name']) . "' title='Passa il mouse per ingrandire' loading='lazy'></td>";
                     echo "<td>" . htmlspecialchars($row['name']) . "</td>";
                     echo "<td>" . htmlspecialchars($row['address']) . "</td>";
                     echo "<td>" . number_format((float) $row['salary'], 2) . " &euro;</td>";
                     echo '<td class="actions">';
-                        echo '<a href="read.php?id='. (int) $row['id'] .'" title="Visualizza"><span class="fa fa-eye"></span></a>';
+                        echo '<a href="read.php?id='. (int) $row['id'] .'" title="Visualizza" aria-label="Visualizza"><span class="fa fa-eye" aria-hidden="true"></span></a>';
                         if($isLogged){
-                            echo '<a href="update.php?id='. (int) $row['id'] .'" title="Modifica"><span class="fa fa-pencil"></span></a>';
-                            echo '<a href="delete.php?id='. (int) $row['id'] .'" class="del" title="Elimina"><span class="fa fa-trash"></span></a>';
+                            echo '<a href="update.php?id='. (int) $row['id'] .'" title="Modifica" aria-label="Modifica"><span class="fa fa-pencil" aria-hidden="true"></span></a>';
+                            echo '<a href="delete.php?id='. (int) $row['id'] .'" class="del" title="Elimina" aria-label="Elimina"><span class="fa fa-trash" aria-hidden="true"></span></a>';
                         }
                     echo "</td>";
                 echo "</tr>";
@@ -101,7 +102,7 @@ $isLogged = !empty($_SESSION['user_id']);
             echo "</tbody></table>";
             mysqli_free_result($result);
     } else{
-        echo '<p style="text-align:center; padding:2rem; color:#5b6675;">Nessun record trovato.</p>';
+        echo '<p class="empty-state">Nessun record trovato.</p>';
     }
     mysqli_stmt_close($stmt);
     mysqli_close($link);
@@ -149,7 +150,7 @@ $isLogged = !empty($_SESSION['user_id']);
 </div>
 <?php endif; ?>
 
-<div style="text-align:center; margin-top:1rem; font-size:0.9rem; color:#5b6675;">
+<div class="text-center text-muted small mt-3">
     Totale registri: <strong><?php echo $total; ?></strong>
 </div>
 
