@@ -1,9 +1,10 @@
 <?php
 session_start();
-$pageTitle = 'Importa profili';
-$pageHeading = 'Importa da CSV';
+$pageTitle = 'Importa nemici';
+$pageHeading = 'Importa nemici da CSV';
 require_once 'auth_check.php';
 require_once 'config.php';
+require_once 'db_helpers.php';
 
 $importError = '';
 $imported = 0;
@@ -43,6 +44,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                     if ($nameIndex === false || $addressIndex === false || $salaryIndex === false) {
                         $importError = 'Il CSV deve contenere name, address e salary (image è facoltativa).';
+                    } elseif (!resetEmployeeAutoIncrementIfEmpty($link)) {
+                        $importError = 'Archivio vuoto: il server non consente di ripristinare la numerazione degli ID. Controlla i permessi ALTER del database.';
                     } else {
                         $stmt = mysqli_prepare($link, 'INSERT INTO employees (name, address, salary, image) VALUES (?, ?, ?, ?)');
                         if (!$stmt) {
@@ -105,7 +108,7 @@ require_once 'header.php';
 ?>
 <div class="form-card">
     <?php if ($importError !== ''): ?><div class="flash flash-err"><?php echo htmlspecialchars($importError); ?></div><?php endif; ?>
-    <p class="text-muted">Scegli un CSV per aggiungere i profili alla galleria.</p>
+    <p class="text-muted">Scegli un CSV per aggiungere nemici all’archivio.</p>
     <form action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="post" enctype="multipart/form-data">
         <div class="form-group">
             <label for="csv_file">File CSV</label>

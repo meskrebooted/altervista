@@ -1,7 +1,7 @@
 <?php
 // mockaroo_import.php
-// Importa fino a 1000 dipendenti dall'API Mockaroo nella tabella employees.
-// Richiede l'autenticazione: solo utenti loggati possono modificare la tabella.
+// Importa fino a 1000 nemici dall'API Mockaroo nella tabella employees.
+// Il campo salary resta invariato per Mockaroo e database; la UI lo mostra come Taglia.
 
 session_start();
 if (empty($_SESSION['user_id'])) {
@@ -10,6 +10,7 @@ if (empty($_SESSION['user_id'])) {
 }
 
 require_once "config.php";
+require_once __DIR__ . '/db_helpers.php';
 
 /* La chiave viene generata solo nel runner di deploy da un GitHub Secret. */
 if (!is_file(__DIR__ . '/mockaroo_config.php')) {
@@ -37,10 +38,10 @@ if(MOCKAROO_KEY === "" || MOCKAROO_KEY === "INSERISCI_LA_TUA_API_KEY"){
 $count = isset($_POST["count"]) ? (int) $_POST["count"] : 1000;
 $count = min(max($count, 1), MAX_ROWS);
 
-/* Tipi Mockaroo:
-   - Full Name      -> nome completo
-   - Street Address -> indirizzo
-   - Number         -> stipendio */
+/* Campi Mockaroo:
+   - Full Name      -> name
+   - Street Address -> address
+   - Number         -> salary (campo API e database invariato) */
 $fields = [
     ["name" => "name",    "type" => "Full Name"],
     ["name" => "address", "type" => "Street Address"],
@@ -89,6 +90,11 @@ $records = json_decode($json, true);
 if(!is_array($records) || $records === []){
     file_put_contents(__DIR__ . '/debug_mockaroo.txt', "JSON received but not usable:\n" . substr($json, 0, 2000));
     back("import_error=parse");
+}
+
+if (!resetEmployeeAutoIncrementIfEmpty($link)) {
+    mysqli_close($link);
+    back('import_error=sequence');
 }
 
 $stmt = mysqli_prepare($link, "INSERT INTO employees (name, address, salary, image) VALUES (?, ?, ?, ?)");

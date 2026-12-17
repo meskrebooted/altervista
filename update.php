@@ -1,7 +1,7 @@
 <?php
 session_start();
-$pageTitle = 'Modifica profilo';
-$pageHeading = 'Modifica un profilo';
+$pageTitle = 'Modifica dossier';
+$pageHeading = 'Modifica dossier';
 require_once 'auth_check.php';
 require_once 'config.php';
 
@@ -26,7 +26,7 @@ if ($isPost) {
 
     if ($name === '') $name_err = 'Inserisci il nome.';
     if ($address === '') $address_err = "Inserisci l'indirizzo.";
-    if ($salary === '' || !is_numeric($salary)) $salary_err = 'Inserisci uno stipendio numerico valido.';
+    if ($salary === '' || !is_numeric($salary)) $salary_err = 'Inserisci una taglia numerica valida.';
     $imageScheme = strtolower((string) parse_url($image, PHP_URL_SCHEME));
     $isHttpImage = filter_var($image, FILTER_VALIDATE_URL) && in_array($imageScheme, ['http', 'https'], true);
     $isLocalImage = preg_match('/^uploads\/[A-Za-z0-9._-]+$/i', $image);
@@ -85,17 +85,17 @@ if (stripos($previewImageUrl, 'http://') === 0) $previewImageUrl = 'https://' . 
 require_once 'header.php';
 ?>
 <div class="form-card">
-    <h4><i class="fa fa-pencil" aria-hidden="true"></i> Modifica profilo <span style="color:#c84f7d;">♥</span></h4>
-    <p class="text-muted small">Aggiorna i dati e controlla l’anteprima della foto prima di salvare.</p>
+    <h4><i class="fa fa-pencil" aria-hidden="true"></i> Modifica dossier</h4>
+    <p class="text-muted small">Aggiorna i dati del nemico e controlla l’anteprima della foto.</p>
     <?php if ($save_err !== ''): ?><div class="flash flash-err"><?php echo htmlspecialchars($save_err); ?></div><?php endif; ?>
     <form action="update.php" method="post">
         <input type="hidden" name="id" value="<?php echo $id; ?>">
         <div class="edit-image-preview">
             <img id="previewImg" src="<?php echo htmlspecialchars($previewImageUrl); ?>" alt="Anteprima di <?php echo htmlspecialchars($name); ?>" <?php echo $image !== '' ? '' : 'hidden'; ?> onerror="showImageFallback()">
-            <div id="previewFallback" class="image-fallback" <?php echo $image !== '' ? 'hidden' : ''; ?>><i class="fa fa-heart-o" aria-hidden="true"></i><small>Seleziona o inserisci una foto</small></div>
+            <div id="previewFallback" class="image-fallback" <?php echo $image !== '' ? 'hidden' : ''; ?>><i class="fa fa-crosshairs" aria-hidden="true"></i><small>Seleziona o inserisci una foto</small></div>
         </div>
         <div class="form-group">
-            <label for="name">Nome <span class="text-danger">*</span></label>
+            <label for="name">Nome del nemico <span class="text-danger">*</span></label>
             <input id="name" type="text" name="name" class="form-control <?php echo $name_err ? 'is-invalid' : ''; ?>" value="<?php echo htmlspecialchars($name); ?>" required>
             <?php if ($name_err): ?><span class="invalid-feedback d-block"><?php echo htmlspecialchars($name_err); ?></span><?php endif; ?>
         </div>
@@ -105,7 +105,7 @@ require_once 'header.php';
             <?php if ($address_err): ?><span class="invalid-feedback d-block"><?php echo htmlspecialchars($address_err); ?></span><?php endif; ?>
         </div>
         <div class="form-group">
-            <label for="salary">Stipendio (&euro;) <span class="text-danger">*</span></label>
+            <label for="salary">Taglia (&euro;) <span class="text-danger">*</span></label>
             <input id="salary" type="number" name="salary" step="0.01" min="0" class="form-control <?php echo $salary_err ? 'is-invalid' : ''; ?>" value="<?php echo htmlspecialchars($salary); ?>" required>
             <?php if ($salary_err): ?><span class="invalid-feedback d-block"><?php echo htmlspecialchars($salary_err); ?></span><?php endif; ?>
         </div>
@@ -120,7 +120,7 @@ require_once 'header.php';
             <small class="form-text text-muted">JPEG, PNG, GIF o WEBP (massimo 2 MB).</small>
         </div>
         <div class="d-flex flex-wrap align-items-center mt-4">
-            <button type="submit" class="btn btn-primary"><i class="fa fa-heart" aria-hidden="true"></i> Salva modifiche</button>
+            <button type="submit" class="btn btn-primary"><i class="fa fa-crosshairs" aria-hidden="true"></i> Salva dossier</button>
             <a href="index.php" class="btn btn-outline-secondary ml-2">Annulla</a>
         </div>
     </form>

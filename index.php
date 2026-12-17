@@ -1,7 +1,7 @@
 <?php
 session_start();
-$pageTitle = 'Home';
-$pageHeading = 'Amanti di Adam';
+$pageTitle = 'Nemici di Adam';
+$pageHeading = 'Nemici di Adam';
 require_once 'header.php';
 require_once "config.php";
 
@@ -11,16 +11,18 @@ $errors = [
     'parse' => 'Il CSV ricevuto da Mockaroo non &egrave; valido.',
     'db'    => 'Errore durante il salvataggio nel database.',
     'auth'  => 'Accesso richiesto per importare dati.',
+    'sequence' => 'Archivio vuoto: il server non ha permesso di reimpostare la numerazione degli ID. Nessun nemico è stato importato.',
 ];
 if(isset($_GET['imported'])){
     $skipped = isset($_GET['skipped']) ? (int) $_GET['skipped'] : 0;
-    $importMessage = (int) $_GET['imported'] . ' profili aggiunti alla collezione.';
+    $importMessage = (int) $_GET['imported'] . ' nemici aggiunti all’archivio.';
     if ($skipped > 0) $importMessage .= ' ' . $skipped . ' righe non valide ignorate.';
-    echo '<div class="flash flash-ok">' . $importMessage . ' &hearts;</div>';
+    echo '<div class="flash flash-ok">' . $importMessage . '</div>';
 } elseif(isset($_GET['saved'])){
-    echo '<div class="flash flash-ok">Modifiche salvate con successo. &hearts;</div>';
+    echo '<div class="flash flash-ok">Dossier aggiornato con successo.</div>';
 } elseif(isset($_GET['deleted'])){
-    echo '<div class="flash flash-ok">Profilo eliminato dalla collezione.</div>';
+    echo '<div class="flash flash-ok">Nemico rimosso dall’archivio.</div>';
+    if (isset($_GET['sequence_error'])) echo '<div class="flash flash-err">Nemico rimosso, ma il server non ha permesso di azzerare il contatore ID.</div>';
 } elseif(isset($_GET['import_error']) && isset($errors[$_GET['import_error']])){
     echo '<div class="flash flash-err">' . $errors[$_GET['import_error']] . '</div>';
 }
@@ -73,22 +75,22 @@ $isLogged = !empty($_SESSION['user_id']);
     <?php if ($isLogged): ?>
         <div class="manage-actions">
             <form action="mockaroo_import.php" method="post" class="import-form">
-                <label class="sr-only" for="import-count">Numero di profili da importare</label>
+                <label class="sr-only" for="import-count">Numero di nemici da importare</label>
                 <input type="number" id="import-count" name="count" class="import-select" value="1000" min="1" max="1000" required>
                 <button type="submit" class="btn-import"><i class="fa fa-download" aria-hidden="true"></i> Importa da Mockaroo</button>
             </form>
             <a href="import.php" class="btn-import"><i class="fa fa-file-text-o" aria-hidden="true"></i> Carica CSV</a>
-            <a href="create.php" class="btn-add"><i class="fa fa-heart" aria-hidden="true"></i> Aggiungi profilo</a>
+            <a href="create.php" class="btn-add"><i class="fa fa-crosshairs" aria-hidden="true"></i> Aggiungi nemico</a>
         </div>
     <?php endif; ?>
 </div>
 
 <div class="gallery-intro">
-    <p>Ogni volto ha la sua storia. <strong><?php echo $total; ?> <?php echo $total === 1 ? 'profilo' : 'profili'; ?></strong> nella collezione.</p>
-    <span class="heart-stamp" aria-hidden="true">♥</span>
+    <p>Archivio operativo: <strong><?php echo $total; ?> <?php echo $total === 1 ? 'nemico' : 'nemici'; ?></strong> schedati.</p>
+    <span class="weapon-stamp" aria-hidden="true"><i class="fa fa-crosshairs"></i><span class="ammo-dot"></span></span>
 </div>
 
-<div class="profiles-grid">
+<div class="enemies-grid">
     <?php if($result && mysqli_num_rows($result) > 0): ?>
         <?php while($row = mysqli_fetch_assoc($result)): ?>
             <?php
@@ -98,25 +100,25 @@ $isLogged = !empty($_SESSION['user_id']);
                 $employeeId = (int) $row['id'];
                 $employeeName = (string) $row['name'];
             ?>
-            <article class="lover-card">
-                <a class="lover-photo" href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri il profilo di <?php echo htmlspecialchars($employeeName); ?>">
+            <article class="enemy-card">
+                <a class="enemy-photo" href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri il dossier di <?php echo htmlspecialchars($employeeName); ?>">
                     <img src="<?php echo htmlspecialchars($imageUrl); ?>" alt="Foto di <?php echo htmlspecialchars($employeeName); ?>" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-                    <span class="photo-fallback" hidden aria-label="Immagine non disponibile"><i class="fa fa-heart-o" aria-hidden="true"></i></span>
-                    <span class="photo-heart" aria-hidden="true">♥</span>
+                    <span class="photo-fallback" hidden aria-label="Immagine non disponibile"><i class="fa fa-crosshairs" aria-hidden="true"></i></span>
+                    <span class="photo-mark" aria-hidden="true"><i class="fa fa-bullseye"></i></span>
                 </a>
-                <div class="lover-info">
-                    <div class="lover-heading">
+                <div class="enemy-info">
+                    <div class="enemy-heading">
                         <h3><?php echo htmlspecialchars($employeeName); ?></h3>
-                        <span class="lover-id">#<?php echo $employeeId; ?></span>
+                        <span class="enemy-id">#<?php echo $employeeId; ?></span>
                     </div>
-                    <p class="lover-address"><i class="fa fa-map-marker" aria-hidden="true"></i><span><?php echo htmlspecialchars($row['address']); ?></span></p>
-                    <div class="lover-footer">
-                        <span class="salary-block"><span class="salary-label">Stipendio</span><strong class="lover-salary"><?php echo number_format((float) $row['salary'], 2); ?> &euro;</strong></span>
+                    <p class="enemy-address"><i class="fa fa-map-marker" aria-hidden="true"></i><span><?php echo htmlspecialchars($row['address']); ?></span></p>
+                    <div class="enemy-footer">
+                        <span class="bounty-block"><span class="bounty-label">Taglia</span><strong class="enemy-bounty"><?php echo number_format((float) $row['salary'], 2); ?> &euro;</strong></span>
                         <div class="card-actions">
-                            <a href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri profilo" title="Apri profilo"><i class="fa fa-arrow-right" aria-hidden="true"></i><span>Profilo</span></a>
+                            <a href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri dossier" title="Apri dossier"><i class="fa fa-crosshairs" aria-hidden="true"></i><span>Dossier</span></a>
                             <?php if($isLogged): ?>
-                                <a href="update.php?id=<?php echo $employeeId; ?>" aria-label="Modifica profilo" title="Modifica profilo"><i class="fa fa-pencil" aria-hidden="true"></i></a>
-                                <a href="delete.php?id=<?php echo $employeeId; ?>" class="delete" aria-label="Elimina profilo" title="Elimina profilo"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                                <a href="update.php?id=<?php echo $employeeId; ?>" aria-label="Modifica dossier" title="Modifica dossier"><i class="fa fa-pencil" aria-hidden="true"></i></a>
+                                <a href="delete.php?id=<?php echo $employeeId; ?>" class="delete" aria-label="Elimina dossier" title="Elimina dossier"><i class="fa fa-trash" aria-hidden="true"></i></a>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -126,10 +128,10 @@ $isLogged = !empty($_SESSION['user_id']);
         <?php mysqli_free_result($result); ?>
     <?php else: ?>
         <div class="empty-state">
-            <span class="empty-heart" aria-hidden="true">♡</span>
-            <strong><?php echo $search !== '' ? 'Nessun profilo trovato' : 'La collezione è ancora vuota'; ?></strong>
-            <div><?php echo $search !== '' ? 'Prova con un altro nome o indirizzo.' : 'I nuovi incontri cominciano da qui.'; ?></div>
-            <?php if($search !== ''): ?><a href="index.php" class="btn btn-outline-secondary mt-3">Mostra tutti i profili</a><?php endif; ?>
+            <span class="empty-mark" aria-hidden="true"><i class="fa fa-bullseye"></i></span>
+            <strong><?php echo $search !== '' ? 'Nessun nemico trovato' : 'Archivio vuoto'; ?></strong>
+            <div><?php echo $search !== '' ? 'Prova con un altro nome o indirizzo.' : 'Nessun bersaglio in archivio per ora.'; ?></div>
+            <?php if($search !== ''): ?><a href="index.php" class="btn btn-outline-secondary mt-3">Mostra tutti i nemici</a><?php endif; ?>
         </div>
     <?php endif; ?>
     <?php
@@ -150,7 +152,7 @@ $isLogged = !empty($_SESSION['user_id']);
     }
 ?>
 <div class="pager-wrap">
-    <div class="pager-info">Profili <strong><?php echo $from; ?>–<?php echo $to; ?></strong> di <strong><?php echo $total; ?></strong></div>
+    <div class="pager-info">Nemici <strong><?php echo $from; ?>–<?php echo $to; ?></strong> di <strong><?php echo $total; ?></strong></div>
     <?php if($totalPages > 1): ?>
     <ul class="pager" aria-label="Paginazione">
         <?php if($page > 1): ?>
