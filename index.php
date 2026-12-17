@@ -13,7 +13,7 @@ $errors = [
     'auth'  => 'Accesso richiesto per importare dati.',
 ];
 if(isset($_GET['imported'])){
-    echo '<div class="flash flash-ok">' . (int) $_GET['imported'] . ' amanti di Adam importati da Mockaroo.</div>';
+    echo '<div class="flash flash-ok">' . (int) $_GET['imported'] . ' profili aggiunti alla collezione. &hearts;</div>';
 } elseif(isset($_GET['import_error']) && isset($errors[$_GET['import_error']])){
     echo '<div class="flash flash-err">' . $errors[$_GET['import_error']] . '</div>';
 }
@@ -54,56 +54,76 @@ $result = mysqli_stmt_get_result($stmt);
 $isLogged = !empty($_SESSION['user_id']);
 ?>
 
-<form action="" method="get" class="search-form d-flex align-items-center gap-2" role="search">
-    <input type="search" name="search" class="search-input" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cerca per nome o indirizzo&hellip;" aria-label="Cerca per nome o indirizzo">
-    <button type="submit" class="btn-search">Cerca</button>
-    <?php if($search !== ''): ?>
-        <a href="index.php" class="btn btn-outline-secondary">Annulla</a>
-    <?php endif; ?>
-</form>
+<div class="gallery-toolbar">
+    <form action="" method="get" class="search-form" role="search">
+        <input type="search" name="search" class="search-input" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cerca nome o indirizzo…" aria-label="Cerca per nome o indirizzo">
+        <button type="submit" class="btn-search"><i class="fa fa-search" aria-hidden="true"></i> Cerca</button>
+        <?php if($search !== ''): ?>
+            <a href="index.php" class="btn btn-outline-secondary">Mostra tutti</a>
+        <?php endif; ?>
+    </form>
 
-<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
     <?php if ($isLogged): ?>
-        <form action="mockaroo_import.php" method="post" class="import-form d-flex align-items-center gap-2">
-            <input type="number" name="count" class="import-select" value="1000" min="1" max="1000" required aria-label="Numero di record da importare">
-            <button type="submit" class="btn-import"><i class="fa fa-download" aria-hidden="true"></i> Importa da Mockaroo</button>
-        </form>
-        <a href="import.php" class="btn-import"><i class="fa fa-file-text-o" aria-hidden="true"></i> Importa da CSV</a>
-        <a href="create.php" class="btn-add"><i class="fa fa-plus" aria-hidden="true"></i> Nuovo Amante di Adam</a>
-    <?php else: ?>
-        <a href="login.php" class="btn btn-primary">Accedi per gestire gli amanti di Adam</a>
+        <div class="manage-actions">
+            <form action="mockaroo_import.php" method="post" class="import-form">
+                <label class="sr-only" for="import-count">Numero di profili da importare</label>
+                <input type="number" id="import-count" name="count" class="import-select" value="1000" min="1" max="1000" required>
+                <button type="submit" class="btn-import"><i class="fa fa-download" aria-hidden="true"></i> Importa da Mockaroo</button>
+            </form>
+            <a href="import.php" class="btn-import"><i class="fa fa-file-text-o" aria-hidden="true"></i> Carica CSV</a>
+            <a href="create.php" class="btn-add"><i class="fa fa-heart" aria-hidden="true"></i> Aggiungi profilo</a>
+        </div>
     <?php endif; ?>
 </div>
 
-<div class="panel">
-    <?php
-    if($result && mysqli_num_rows($result) > 0){
-        echo '<table class="table">';
-            echo "<thead><tr><th>#</th><th>Immagine</th><th>Nome</th><th>Indirizzo</th><th>Stipendio</th><th>Azioni</th></tr></thead>";
-            echo "<tbody>";
-            while($row = mysqli_fetch_array($result)){
+<div class="gallery-intro">
+    <p>Ogni volto ha la sua storia. <strong><?php echo $total; ?> <?php echo $total === 1 ? 'profilo' : 'profili'; ?></strong> nella collezione.</p>
+    <span class="heart-stamp" aria-hidden="true">♥</span>
+</div>
+
+<div class="profiles-grid">
+    <?php if($result && mysqli_num_rows($result) > 0): ?>
+        <?php while($row = mysqli_fetch_assoc($result)): ?>
+            <?php
                 $img = trim($row['image'] ?? '');
-                $imageUrl = $img !== '' ? $img : 'https://i.pravatar.cc/200?u=' . urlencode($row['name']) . (int) $row['id'];
-                echo "<tr>";
-                    echo "<td>" . (int) $row['id'] . "</td>";
-                    echo "<td><img src='" . htmlspecialchars($imageUrl) . "' class='img-thumb' alt='Foto di " . htmlspecialchars($row['name']) . "' title='Passa il mouse per ingrandire' loading='lazy'></td>";
-                    echo "<td>" . htmlspecialchars($row['name']) . "</td>";
-                    echo "<td>" . htmlspecialchars($row['address']) . "</td>";
-                    echo "<td>" . number_format((float) $row['salary'], 2) . " &euro;</td>";
-                    echo '<td class="actions">';
-                        echo '<a href="read.php?id='. (int) $row['id'] .'" title="Visualizza" aria-label="Visualizza"><span class="fa fa-eye" aria-hidden="true"></span></a>';
-                        if($isLogged){
-                            echo '<a href="update.php?id='. (int) $row['id'] .'" title="Modifica" aria-label="Modifica"><span class="fa fa-pencil" aria-hidden="true"></span></a>';
-                            echo '<a href="delete.php?id='. (int) $row['id'] .'" class="del" title="Elimina" aria-label="Elimina"><span class="fa fa-trash" aria-hidden="true"></span></a>';
-                        }
-                    echo "</td>";
-                echo "</tr>";
-            }
-            echo "</tbody></table>";
-            mysqli_free_result($result);
-    } else{
-        echo '<p class="empty-state">Nessun record trovato.</p>';
-    }
+                $imageUrl = $img !== '' ? $img : 'https://i.pravatar.cc/600?u=' . urlencode($row['name']) . (int) $row['id'];
+                $employeeId = (int) $row['id'];
+                $employeeName = (string) $row['name'];
+            ?>
+            <article class="lover-card">
+                <a class="lover-photo" href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri il profilo di <?php echo htmlspecialchars($employeeName); ?>">
+                    <img src="<?php echo htmlspecialchars($imageUrl); ?>" alt="Foto di <?php echo htmlspecialchars($employeeName); ?>" loading="lazy">
+                    <span class="photo-heart" aria-hidden="true">♥</span>
+                </a>
+                <div class="lover-info">
+                    <div class="lover-heading">
+                        <h3><?php echo htmlspecialchars($employeeName); ?></h3>
+                        <span class="lover-id">#<?php echo $employeeId; ?></span>
+                    </div>
+                    <p class="lover-address"><i class="fa fa-map-marker" aria-hidden="true"></i><span><?php echo htmlspecialchars($row['address']); ?></span></p>
+                    <div class="lover-footer">
+                        <span class="salary-block"><span class="salary-label">Stipendio</span><strong class="lover-salary"><?php echo number_format((float) $row['salary'], 2); ?> &euro;</strong></span>
+                        <div class="card-actions">
+                            <a href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri profilo" title="Apri profilo"><i class="fa fa-arrow-right" aria-hidden="true"></i><span>Profilo</span></a>
+                            <?php if($isLogged): ?>
+                                <a href="update.php?id=<?php echo $employeeId; ?>" aria-label="Modifica profilo" title="Modifica profilo"><i class="fa fa-pencil" aria-hidden="true"></i></a>
+                                <a href="delete.php?id=<?php echo $employeeId; ?>" class="delete" aria-label="Elimina profilo" title="Elimina profilo"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        <?php endwhile; ?>
+        <?php mysqli_free_result($result); ?>
+    <?php else: ?>
+        <div class="empty-state">
+            <span class="empty-heart" aria-hidden="true">♡</span>
+            <strong><?php echo $search !== '' ? 'Nessun profilo trovato' : 'La collezione è ancora vuota'; ?></strong>
+            <div><?php echo $search !== '' ? 'Prova con un altro nome o indirizzo.' : 'I nuovi incontri cominciano da qui.'; ?></div>
+            <?php if($search !== ''): ?><a href="index.php" class="btn btn-outline-secondary mt-3">Mostra tutti i profili</a><?php endif; ?>
+        </div>
+    <?php endif; ?>
+    <?php
     mysqli_stmt_close($stmt);
     mysqli_close($link);
     ?>
@@ -121,19 +141,19 @@ $isLogged = !empty($_SESSION['user_id']);
     }
 ?>
 <div class="pager-wrap">
-    <div class="pager-info">Mostrando <strong><?php echo $from; ?></strong>&ndash;<strong><?php echo $to; ?></strong> di <strong><?php echo $total; ?></strong> amanti di Adam</div>
+    <div class="pager-info">Profili <strong><?php echo $from; ?>–<?php echo $to; ?></strong> di <strong><?php echo $total; ?></strong></div>
     <?php if($totalPages > 1): ?>
     <ul class="pager" aria-label="Paginazione">
         <?php if($page > 1): ?>
-            <li><a href="?page=<?php echo $page - 1; ?><?php echo $searchParam; ?>" aria-label="Precedente"><i class="fa fa-chevron-left"></i></a></li>
+            <li><a href="?page=<?php echo $page - 1; ?><?php echo $searchParam; ?>" aria-label="Pagina precedente"><i class="fa fa-chevron-left" aria-hidden="true"></i></a></li>
         <?php else: ?>
-            <li><span class="disabled"><i class="fa fa-chevron-left"></i></span></li>
+            <li><span class="disabled"><i class="fa fa-chevron-left" aria-hidden="true"></i></span></li>
         <?php endif; ?>
 
         <?php $prev = 0; foreach($pages as $p): ?>
             <?php if($prev && $p - $prev > 1): ?><li><span>&hellip;</span></li><?php endif; ?>
             <?php if($p == $page): ?>
-                <li><span class="current"><?php echo $p; ?></span></li>
+                <li><span class="current" aria-current="page"><?php echo $p; ?></span></li>
             <?php else: ?>
                 <li><a href="?page=<?php echo $p; ?><?php echo $searchParam; ?>"><?php echo $p; ?></a></li>
             <?php endif; ?>
@@ -141,17 +161,13 @@ $isLogged = !empty($_SESSION['user_id']);
         <?php endforeach; ?>
 
         <?php if($page < $totalPages): ?>
-            <li><a href="?page=<?php echo $page + 1; ?><?php echo $searchParam; ?>" aria-label="Successivo"><i class="fa fa-chevron-right"></i></a></li>
+            <li><a href="?page=<?php echo $page + 1; ?><?php echo $searchParam; ?>" aria-label="Pagina successiva"><i class="fa fa-chevron-right" aria-hidden="true"></i></a></li>
         <?php else: ?>
-            <li><span class="disabled"><i class="fa fa-chevron-right"></i></span></li>
+            <li><span class="disabled"><i class="fa fa-chevron-right" aria-hidden="true"></i></span></li>
         <?php endif; ?>
     </ul>
     <?php endif; ?>
 </div>
 <?php endif; ?>
-
-<div class="text-center text-muted small mt-3">
-    Totale registri: <strong><?php echo $total; ?></strong>
-</div>
 
 <?php require_once 'footer.php'; ?>
