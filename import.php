@@ -1,4 +1,4 @@
-<?php
+<?php 
 session_start();
 $pageTitle = 'Importa nemici';
 $pageHeading = 'Importa nemici da CSV';
