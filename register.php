@@ -2,11 +2,11 @@
 session_start();
 require_once "config.php";
 
-/* Regex originali di controllo input:
-   - username: 4-20 caratteri, solo lettere, numeri e underscore
-   - password: almeno 8 caratteri, almeno una lettera e un numero */
+// Regex semplici: username ammesso e requisiti base della password.
 define('USERNAME_RE', '/^[a-zA-Z0-9_]{4,20}$/');
-define('PASSWORD_RE', '/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/');
+define('PASSWORD_LENGTH_RE', '/^.{8,}$/');
+define('PASSWORD_LETTER_RE', '/[a-zA-Z]/');
+define('PASSWORD_NUMBER_RE', '/[0-9]/');
 
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -17,7 +17,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $err = 'Inserisci nome utente e password.';
     } elseif (!preg_match(USERNAME_RE, $username)) {
         $err = 'Nome utente non valido: usa da 4 a 20 lettere, numeri o underscore.';
-    } elseif (!preg_match(PASSWORD_RE, $password)) {
+    } elseif (
+        !preg_match(PASSWORD_LENGTH_RE, $password)
+        || !preg_match(PASSWORD_LETTER_RE, $password)
+        || !preg_match(PASSWORD_NUMBER_RE, $password)
+    ) {
         $err = 'Password non valida: minimo 8 caratteri, con almeno una lettera e un numero.';
     } else {
         $stmt = mysqli_prepare($link, "SELECT id FROM utenti WHERE nomeutente = ? LIMIT 1");
@@ -51,24 +55,26 @@ mysqli_close($link);
 $pageTitle = 'Registrazione';
 require_once 'header.php';
 ?>
-<div class="form-card">
-    <h4>Registrati</h4>
-    <section class="regex-demo" aria-labelledby="regex-title">
-        <div class="regex-heading">
-            <h5 id="regex-title"><i class="fa fa-code" aria-hidden="true"></i> Validazione con espressioni regolari</h5>
-            <span class="regex-badge">REGEX PHP</span>
-        </div>
-        <p>Questi controlli usano <code>preg_match()</code> e le costanti <code>USERNAME_RE</code> e <code>PASSWORD_RE</code> definite in <code>register.php</code>.</p>
-        <div class="regex-rule"><strong>Nome utente</strong><code>/^[a-zA-Z0-9_]{4,20}$/</code><small>Da 4 a 20 caratteri: lettere, numeri o underscore.</small></div>
-        <div class="regex-rule"><strong>Password</strong><code>/^(?=.*[a-zA-Z])(?=.*\d).{8,}$/</code><small>Almeno 8 caratteri, una lettera e un numero.</small></div>
-    </section>
-    <?php if ($err): ?><div class="flash flash-err"><?php echo htmlspecialchars($err); ?></div><?php endif; ?>
-    <form method="post">
-        <div class="form-group"><label>Nome utente</label><input type="text" name="username" class="form-control" required></div>
-        <div class="form-group"><label>Password</label><input type="password" name="password" class="form-control" required></div>
-        <small class="form-text text-muted">La password viene salvata come hash, mai in chiaro.</small>
-        <input type="submit" class="btn btn-primary" value="Registrati">
-    </form>
-    <p class="mt-3 text-center small">Hai gi&agrave; un account? <a href="login.php">Accedi</a></p>
+<div class="register-layout">
+    <div class="form-card register-card">
+        <h4>Registrati</h4>
+        <?php if ($err): ?><div class="flash flash-err"><?php echo htmlspecialchars($err); ?></div><?php endif; ?>
+        <form method="post">
+            <div class="form-group"><label for="username">Nome utente</label><input id="username" type="text" name="username" class="form-control" required></div>
+            <div class="form-group"><label for="password">Password</label><input id="password" type="password" name="password" class="form-control" required></div>
+            <small class="form-text text-muted">La password viene salvata come hash, mai in chiaro.</small>
+            <input type="submit" class="btn btn-primary mt-3" value="Registrati">
+        </form>
+        <p class="mt-3 mb-0 text-center small">Hai già un account? <a href="login.php">Accedi</a></p>
+    </div>
+    <aside class="validation-note" aria-label="Controlli del modulo">
+        <h5><i class="fa fa-code" aria-hidden="true"></i> Controlli</h5>
+        <p><strong>Regex PHP</strong> (<code>preg_match()</code> in <code>register.php</code>)</p>
+        <ul>
+            <li>Username: <code>/^[a-zA-Z0-9_]{4,20}$/</code></li>
+            <li>Password: <code>/^.{8,}$/</code>, <code>/[a-zA-Z]/</code> e <code>/[0-9]/</code></li>
+        </ul>
+        <p class="validation-extra"><strong>Altri controlli nel sito:</strong> campi obbligatori, username univoco nel database e verifica di immagini e CSV.</p>
+    </aside>
 </div>
 <?php require_once 'footer.php'; ?>

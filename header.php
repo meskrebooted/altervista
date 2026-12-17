@@ -14,9 +14,6 @@ $isLoggedIn = !empty($_SESSION['user_id']);
     <title><?php echo htmlspecialchars($pageTitle); ?> · Nemici di Adam</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
-    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <style>
         :root{ --ink:#eceee9; --muted:#a1a8a4; --line:#363d40; --paper:#242a2d; --canvas:#171b1d; --accent:#d34a40; --accent-dark:#ad342d; --accent-soft:#382523; --metal:#d3b56c; }
         *{ box-sizing:border-box; }
@@ -91,17 +88,16 @@ $isLoggedIn = !empty($_SESSION['user_id']);
         .pager .disabled{ color:#68716e; }
         .form-card{ max-width:36rem; margin:1rem auto 2rem; padding:clamp(1.25rem,4vw,2rem); border:1px solid var(--line); border-radius:16px; background:var(--paper); box-shadow:0 10px 28px rgba(0,0,0,.18); }
         .form-card h4{ margin-bottom:1.25rem; font-weight:700; letter-spacing:-.025em; }
-        .regex-demo{ margin:0 0 1.25rem; padding:1rem; border:1px solid #6b4841; border-left:3px solid var(--accent); border-radius:10px; background:#1d2224; }
-        .regex-heading{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
-        .regex-heading h5{ margin:0; color:var(--ink); font-size:.95rem; font-weight:700; }
-        .regex-heading i{ margin-right:5px; color:#f08a7f; }
-        .regex-badge{ flex:none; padding:4px 7px; border:1px solid #76504b; border-radius:5px; color:#f08a7f; font-size:.62rem; font-weight:750; letter-spacing:.08em; }
-        .regex-demo p{ margin:0 0 10px; color:var(--muted); font-size:.8rem; line-height:1.5; }
-        .regex-demo code{ color:var(--metal); }
-        .regex-rule{ display:grid; grid-template-columns:100px minmax(0,1fr); align-items:center; gap:6px 10px; padding:9px 0; border-top:1px solid #343a3c; }
-        .regex-rule strong{ color:var(--ink); font-size:.8rem; }
-        .regex-rule code{ overflow-wrap:anywhere; color:#e4c77e; font-family:Consolas,Monaco,monospace; font-size:.76rem; }
-        .regex-rule small{ grid-column:1/-1; color:var(--muted); font-size:.75rem; }
+        .register-layout{ display:grid; grid-template-columns:minmax(0,1fr) 255px; align-items:start; gap:16px; max-width:860px; margin:1rem auto 2rem; }
+        .register-card{ max-width:none; margin:0; }
+        .validation-note{ padding:15px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:12px; background:var(--paper); color:var(--muted); font-size:.8rem; }
+        .validation-note h5{ margin:0 0 9px; color:var(--ink); font-size:.95rem; font-weight:700; }
+        .validation-note h5 i{ margin-right:5px; color:#f08a7f; }
+        .validation-note p{ margin:0 0 8px; }
+        .validation-note ul{ margin:0 0 10px; padding-left:17px; }
+        .validation-note li{ margin-bottom:7px; overflow-wrap:anywhere; }
+        .validation-note code{ color:var(--metal); font-size:.74rem; white-space:normal; overflow-wrap:anywhere; }
+        .validation-extra{ padding-top:8px; border-top:1px solid var(--line); }
         .detail-card{ display:grid; grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr); gap:clamp(22px,4vw,42px); max-width:920px; margin:0 auto 2rem; padding:clamp(18px,3vw,30px); border:1px solid var(--line); border-radius:18px; background:var(--paper); box-shadow:0 10px 28px rgba(0,0,0,.18); }
         .detail-photo,.edit-image-preview{ position:relative; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:linear-gradient(145deg,#31383a,#262b2d); }
         .detail-photo{ min-height:300px; aspect-ratio:4/3; }
@@ -131,6 +127,7 @@ $isLoggedIn = !empty($_SESSION['user_id']);
         .csv-example{ overflow:auto; padding:.8rem; border:1px solid var(--line); border-radius:9px; background:#1b2022; color:var(--ink); font-size:.82rem; }
         @media(max-width:900px){ .enemies-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; } .detail-card{ grid-template-columns:1fr; max-width:620px; } .detail-photo{ min-height:0; max-height:430px; } }
         @media(max-width:620px){
+            .register-layout{ grid-template-columns:1fr; }
             .wrapper{ padding:0 16px 36px; }
             .brand{ margin-top:22px; }
             .page-head{ margin-bottom:22px; padding-bottom:17px; }
