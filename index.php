@@ -63,82 +63,82 @@ $result = mysqli_stmt_get_result($stmt);
 $isLogged = !empty($_SESSION['user_id']);
 ?>
 
-<div class="gallery-toolbar">
-    <form action="" method="get" class="search-form" role="search">
-        <input type="search" name="search" class="search-input" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cerca nome o indirizzo…" aria-label="Cerca per nome o indirizzo">
-        <button type="submit" class="btn-search"><i class="fa fa-search" aria-hidden="true"></i> Cerca</button>
-        <?php if($search !== ''): ?>
-            <a href="index.php" class="btn btn-outline-secondary">Mostra tutti</a>
+<main class="archive-main">
+    <section class="gallery-toolbar" aria-label="Strumenti archivio">
+        <form action="" method="get" class="search-form" role="search">
+            <input type="search" name="search" class="search-input" value="<?php echo htmlspecialchars($search); ?>" placeholder="Cerca nome o indirizzo" aria-label="Cerca per nome o indirizzo">
+            <button type="submit" class="btn-search">Cerca</button>
+            <?php if($search !== ''): ?><a href="index.php" class="btn btn-outline-secondary">Azzera</a><?php endif; ?>
+        </form>
+
+        <?php if ($isLogged): ?>
+            <div class="manage-actions">
+                <form action="mockaroo_import.php" method="post" class="import-form">
+                    <label class="sr-only" for="import-count">Numero di nemici da importare</label>
+                    <input type="number" id="import-count" name="count" class="import-select" value="1000" min="1" max="1000" required>
+                    <button type="submit" class="btn-import">Importa da Mockaroo</button>
+                </form>
+                <a href="import.php" class="btn-import">Carica CSV</a>
+                <a href="create.php" class="btn-add"><i class="fa fa-crosshairs" aria-hidden="true"></i> Nuovo dossier</a>
+            </div>
         <?php endif; ?>
-    </form>
+    </section>
 
-    <?php if ($isLogged): ?>
-        <div class="manage-actions">
-            <form action="mockaroo_import.php" method="post" class="import-form">
-                <label class="sr-only" for="import-count">Numero di nemici da importare</label>
-                <input type="number" id="import-count" name="count" class="import-select" value="1000" min="1" max="1000" required>
-                <button type="submit" class="btn-import"><i class="fa fa-download" aria-hidden="true"></i> Importa da Mockaroo</button>
-            </form>
-            <a href="import.php" class="btn-import"><i class="fa fa-file-text-o" aria-hidden="true"></i> Carica CSV</a>
-            <a href="create.php" class="btn-add"><i class="fa fa-crosshairs" aria-hidden="true"></i> Aggiungi nemico</a>
+    <div class="archive-summary">
+        <div>
+            <span class="eyebrow">Schedario / Nemici</span>
+            <p><strong><?php echo $total; ?> <?php echo $total === 1 ? 'voce' : 'voci'; ?></strong> nell’archivio</p>
         </div>
-    <?php endif; ?>
-</div>
+        <span class="archive-mark" aria-hidden="true"><i class="fa fa-crosshairs"></i></span>
+    </div>
 
-<div class="gallery-intro">
-    <p>Archivio operativo: <strong><?php echo $total; ?> <?php echo $total === 1 ? 'nemico' : 'nemici'; ?></strong> schedati.</p>
-    <span class="weapon-stamp" aria-hidden="true"><i class="fa fa-crosshairs"></i><span class="ammo-dot"></span></span>
-</div>
-
-<div class="enemies-grid">
-    <?php if($result && mysqli_num_rows($result) > 0): ?>
-        <?php while($row = mysqli_fetch_assoc($result)): ?>
-            <?php
-                $img = trim($row['image'] ?? '');
-                $imageUrl = $img !== '' ? $img : 'https://i.pravatar.cc/600?u=' . urlencode($row['name']) . (int) $row['id'];
-                if (stripos($imageUrl, 'http://') === 0) $imageUrl = 'https://' . substr($imageUrl, 7);
-                $employeeId = (int) $row['id'];
-                $employeeName = (string) $row['name'];
-            ?>
-            <article class="enemy-card">
-                <a class="enemy-photo" href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri il dossier di <?php echo htmlspecialchars($employeeName); ?>">
-                    <img src="<?php echo htmlspecialchars($imageUrl); ?>" alt="Foto di <?php echo htmlspecialchars($employeeName); ?>" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
-                    <span class="photo-fallback" hidden aria-label="Immagine non disponibile"><i class="fa fa-crosshairs" aria-hidden="true"></i></span>
-                    <span class="photo-mark" aria-hidden="true"><i class="fa fa-bullseye"></i></span>
-                </a>
-                <div class="enemy-info">
-                    <div class="enemy-heading">
+    <div class="enemies-list">
+        <?php if($result && mysqli_num_rows($result) > 0): ?>
+            <?php while($row = mysqli_fetch_assoc($result)): ?>
+                <?php
+                    $img = trim($row['image'] ?? '');
+                    $imageUrl = $img !== '' ? $img : 'https://i.pravatar.cc/600?u=' . urlencode($row['name']) . (int) $row['id'];
+                    if (stripos($imageUrl, 'http://') === 0) $imageUrl = 'https://' . substr($imageUrl, 7);
+                    $employeeId = (int) $row['id'];
+                    $employeeName = (string) $row['name'];
+                ?>
+                <article class="enemy-row">
+                    <a class="enemy-photo" href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri il dossier di <?php echo htmlspecialchars($employeeName); ?>">
+                        <img src="<?php echo htmlspecialchars($imageUrl); ?>" alt="Foto di <?php echo htmlspecialchars($employeeName); ?>" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                        <span class="photo-fallback" hidden><i class="fa fa-crosshairs" aria-hidden="true"></i></span>
+                    </a>
+                    <div class="enemy-copy">
+                        <p class="entry-ref">Dossier #<?php echo $employeeId; ?></p>
                         <h3><?php echo htmlspecialchars($employeeName); ?></h3>
-                        <span class="enemy-id">#<?php echo $employeeId; ?></span>
+                        <p class="enemy-address"><i class="fa fa-map-marker" aria-hidden="true"></i><span><?php echo htmlspecialchars($row['address']); ?></span></p>
                     </div>
-                    <p class="enemy-address"><i class="fa fa-map-marker" aria-hidden="true"></i><span><?php echo htmlspecialchars($row['address']); ?></span></p>
-                    <div class="enemy-footer">
-                        <span class="bounty-block"><span class="bounty-label">Taglia</span><strong class="enemy-bounty"><?php echo number_format((float) $row['salary'], 2); ?> &euro;</strong></span>
-                        <div class="card-actions">
-                            <a href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri dossier" title="Apri dossier"><i class="fa fa-crosshairs" aria-hidden="true"></i><span>Dossier</span></a>
-                            <?php if($isLogged): ?>
-                                <a href="update.php?id=<?php echo $employeeId; ?>" aria-label="Modifica dossier" title="Modifica dossier"><i class="fa fa-pencil" aria-hidden="true"></i></a>
-                                <a href="delete.php?id=<?php echo $employeeId; ?>" class="delete" aria-label="Elimina dossier" title="Elimina dossier"><i class="fa fa-trash" aria-hidden="true"></i></a>
-                            <?php endif; ?>
-                        </div>
+                    <div class="enemy-reward">
+                        <span>Taglia</span>
+                        <strong><?php echo number_format((float) $row['salary'], 2); ?> &euro;</strong>
                     </div>
-                </div>
-            </article>
-        <?php endwhile; ?>
-        <?php mysqli_free_result($result); ?>
-    <?php else: ?>
-        <div class="empty-state">
-            <span class="empty-mark" aria-hidden="true"><i class="fa fa-bullseye"></i></span>
-            <strong><?php echo $search !== '' ? 'Nessun nemico trovato' : 'Archivio vuoto'; ?></strong>
-            <div><?php echo $search !== '' ? 'Prova con un altro nome o indirizzo.' : 'Nessun bersaglio in archivio per ora.'; ?></div>
-            <?php if($search !== ''): ?><a href="index.php" class="btn btn-outline-secondary mt-3">Mostra tutti i nemici</a><?php endif; ?>
-        </div>
-    <?php endif; ?>
-    <?php
-    mysqli_stmt_close($stmt);
-    mysqli_close($link);
-    ?>
-</div>
+                    <div class="entry-actions" aria-label="Azioni dossier">
+                        <a href="read.php?id=<?php echo $employeeId; ?>" title="Apri dossier" aria-label="Apri dossier"><i class="fa fa-crosshairs" aria-hidden="true"></i><span>Dossier</span></a>
+                        <?php if($isLogged): ?>
+                            <a href="update.php?id=<?php echo $employeeId; ?>" title="Modifica dossier" aria-label="Modifica dossier"><i class="fa fa-pencil" aria-hidden="true"></i></a>
+                            <a href="delete.php?id=<?php echo $employeeId; ?>" class="delete" title="Elimina dossier" aria-label="Elimina dossier"><i class="fa fa-trash" aria-hidden="true"></i></a>
+                        <?php endif; ?>
+                    </div>
+                </article>
+            <?php endwhile; ?>
+            <?php mysqli_free_result($result); ?>
+        <?php else: ?>
+            <div class="empty-state">
+                <span class="empty-mark" aria-hidden="true"><i class="fa fa-crosshairs"></i></span>
+                <strong><?php echo $search !== '' ? 'Nessun nemico trovato' : 'Archivio vuoto'; ?></strong>
+                <div><?php echo $search !== '' ? 'Prova con un altro nome o indirizzo.' : 'Non ci sono ancora voci da mostrare.'; ?></div>
+                <?php if($search !== ''): ?><a href="index.php" class="btn btn-outline-secondary mt-3">Mostra tutto</a><?php endif; ?>
+            </div>
+        <?php endif; ?>
+        <?php
+        mysqli_stmt_close($stmt);
+        mysqli_close($link);
+        ?>
+    </div>
 
 <?php if($total > 0): ?>
 <?php
@@ -180,5 +180,6 @@ $isLogged = !empty($_SESSION['user_id']);
     <?php endif; ?>
 </div>
 <?php endif; ?>
+</main>
 
 <?php require_once 'footer.php'; ?>
