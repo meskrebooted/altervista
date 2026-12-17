@@ -38,7 +38,8 @@ require_once 'header.php';
 ?>
 <div class="form-card">
     <h4>Accedi</h4>
-    <?php if ($err): ?><div class="flash flash-err"><?php echo $err; ?></div><?php endif; ?>
+    <?php if (isset($_GET['registered'])): ?><div class="flash flash-ok">Account creato. Ora puoi accedere.</div><?php endif; ?>
+    <?php if ($err): ?><div class="flash flash-err"><?php echo htmlspecialchars($err); ?></div><?php endif; ?>
     <form method="post">
         <div class="form-group"><label>Nome utente</label><input type="text" name="username" class="form-control" required></div>
         <div class="form-group"><label>Password</label><input type="password" name="password" class="form-control" required></div>

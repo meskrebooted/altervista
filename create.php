@@ -1,114 +1,118 @@
 <?php
 session_start();
-$pageTitle = 'Nuovo Dipendente';
-$pageHeading = 'Nuovo Dipendente';
+$pageTitle = 'Aggiungi profilo';
+$pageHeading = 'Un nuovo incontro';
 require_once 'auth_check.php';
+require_once 'config.php';
 
-/* Nessuna regex di controllo: campi liberi */
-require_once "config.php";
+$name = $address = $salary = $image = '';
+$name_err = $address_err = $salary_err = $image_err = $save_err = '';
 
-$name = $address = $salary = $image = "";
-$name_err = $address_err = $salary_err = $image_err = "";
-$save_err = "";
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $name = trim($_POST['name'] ?? '');
+    $address = trim($_POST['address'] ?? '');
+    $salary = trim($_POST['salary'] ?? '');
+    $image = trim($_POST['image'] ?? '');
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = trim($_POST["name"] ?? "");
-    if ($name === "") {
-        $name_err = "Inserisci il nome.";
+    if ($name === '') $name_err = 'Inserisci il nome.';
+    if ($address === '') $address_err = "Inserisci l'indirizzo.";
+    if ($salary === '' || !is_numeric($salary)) $salary_err = 'Inserisci uno stipendio numerico valido.';
+    $imageScheme = strtolower((string) parse_url($image, PHP_URL_SCHEME));
+    $isHttpImage = filter_var($image, FILTER_VALIDATE_URL) && in_array($imageScheme, ['http', 'https'], true);
+    $isLocalImage = preg_match('/^uploads\/[A-Za-z0-9._-]+$/i', $image);
+    if ($image !== '' && !$isHttpImage && !$isLocalImage) {
+        $image_err = 'Inserisci un URL http(s) valido oppure carica un’immagine.';
     }
 
-    $address = trim($_POST["address"] ?? "");
-    if ($address === "") {
-        $address_err = "Inserisci l'indirizzo.";
-    }
-
-    $salary = trim($_POST["salary"] ?? "");
-    if ($salary === "") {
-        $salary_err = "Inserisci lo stipendio.";
-    }
-
-    $image = trim($_POST["image"] ?? "");
-    if ($image !== "" && !filter_var($image, FILTER_VALIDATE_URL) && !preg_match('/^uploads\/[^\s]+$/i', $image)) {
-        $image_err = "Immagine non valida: inserisci un URL http(s) oppure usa il caricamento locale.";
-    }
-
-    if ($name_err === "" && $address_err === "" && $salary_err === "" && $image_err === "") {
-        $sql = "INSERT INTO employees (name, address, salary, image) VALUES (?, ?, ?, ?)";
-        if ($stmt = mysqli_prepare($link, $sql)) {
-            mysqli_stmt_bind_param($stmt, "ssds", $p_name, $p_address, $p_salary, $p_image);
-            $p_name = $name;
-            $p_address = $address;
-            $p_salary = $salary;
-            $p_image = $image;
+    if ($name_err === '' && $address_err === '' && $salary_err === '' && $image_err === '') {
+        $stmt = mysqli_prepare($link, 'INSERT INTO employees (name, address, salary, image) VALUES (?, ?, ?, ?)');
+        if ($stmt) {
+            mysqli_stmt_bind_param($stmt, 'ssds', $name, $address, $salary, $image);
             if (mysqli_stmt_execute($stmt)) {
                 mysqli_stmt_close($stmt);
                 mysqli_close($link);
-                header("Location: index.php");
+                header('Location: index.php?saved=1');
                 exit;
             }
-            $save_err = "Errore database durante il salvataggio: " . mysqli_stmt_error($stmt);
+            $save_err = 'Non è stato possibile salvare il profilo. Riprova.';
             mysqli_stmt_close($stmt);
         } else {
-            $save_err = "Errore database durante la preparazione: " . mysqli_error($link);
+            $save_err = 'Non è stato possibile preparare il salvataggio.';
         }
     }
     mysqli_close($link);
 }
+
+$previewImageUrl = $image;
+if (stripos($previewImageUrl, 'http://') === 0) $previewImageUrl = 'https://' . substr($previewImageUrl, 7);
+require_once 'header.php';
 ?>
-<?php require_once 'header.php'; ?>
 <div class="form-card">
-    <h4><i class="fa fa-plus"></i> Nuovo Dipendente</h4>
-    <p class="text-muted small">Campi liberi (nessun controllo regex).</p>
-    <?php if ($save_err !== ""): ?>
-        <div class="flash flash-err"><?php echo htmlspecialchars($save_err); ?></div>
-    <?php endif; ?>
-    <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"]); ?>" method="post">
-        <div class="form-group">
-            <label>Nome <span class="text-danger">*</span></label>
-            <input type="text" name="name" class="form-control <?php echo (!empty($name_err)) ? 'is-invalid' : ''; ?>" value="<?php echo htmlspecialchars($name); ?>">
-            <span class="invalid-feedback"><?php echo $name_err; ?></span>
+    <h4><i class="fa fa-heart" aria-hidden="true"></i> Aggiungi un profilo</h4>
+    <p class="text-muted small">Inserisci i dati e aggiungi una foto per la galleria.</p>
+    <?php if ($save_err !== ''): ?><div class="flash flash-err"><?php echo htmlspecialchars($save_err); ?></div><?php endif; ?>
+    <form action="<?php echo htmlspecialchars($_SERVER['PHP_SELF']); ?>" method="post">
+        <div class="edit-image-preview">
+            <img id="previewImg" src="<?php echo htmlspecialchars($previewImageUrl); ?>" alt="Anteprima immagine" <?php echo $image !== '' ? '' : 'hidden'; ?> onerror="showImageFallback()">
+            <div id="previewFallback" class="image-fallback" <?php echo $image !== '' ? 'hidden' : ''; ?>><i class="fa fa-heart-o" aria-hidden="true"></i><small>L’anteprima della foto apparirà qui</small></div>
         </div>
         <div class="form-group">
-            <label>Indirizzo <span class="text-danger">*</span></label>
-            <input type="text" name="address" class="form-control <?php echo (!empty($address_err)) ? 'is-invalid' : ''; ?>" placeholder="Via Roma 10" value="<?php echo htmlspecialchars($address); ?>">
-            <span class="invalid-feedback"><?php echo $address_err; ?></span>
+            <label for="name">Nome <span class="text-danger">*</span></label>
+            <input id="name" type="text" name="name" class="form-control <?php echo $name_err ? 'is-invalid' : ''; ?>" value="<?php echo htmlspecialchars($name); ?>" required>
+            <?php if ($name_err): ?><span class="invalid-feedback d-block"><?php echo htmlspecialchars($name_err); ?></span><?php endif; ?>
         </div>
         <div class="form-group">
-            <label>Stipendio <span class="text-danger">*</span></label>
-            <input type="text" name="salary" class="form-control <?php echo (!empty($salary_err)) ? 'is-invalid' : ''; ?>" placeholder="25000.00" value="<?php echo htmlspecialchars($salary); ?>">
-            <span class="invalid-feedback"><?php echo $salary_err; ?></span>
+            <label for="address">Indirizzo <span class="text-danger">*</span></label>
+            <input id="address" type="text" name="address" class="form-control <?php echo $address_err ? 'is-invalid' : ''; ?>" placeholder="Via Roma 10" value="<?php echo htmlspecialchars($address); ?>" required>
+            <?php if ($address_err): ?><span class="invalid-feedback d-block"><?php echo htmlspecialchars($address_err); ?></span><?php endif; ?>
         </div>
         <div class="form-group">
-            <label>URL Immagine (opzionale)</label>
-            <input type="text" name="image" class="form-control <?php echo (!empty($image_err)) ? 'is-invalid' : ''; ?>" placeholder="https://robohash.org/mario.png" value="<?php echo htmlspecialchars($image); ?>">
-            <span class="invalid-feedback"><?php echo $image_err; ?></span>
-            <small class="form-text text-muted">Solo link, nessun BLOB.</small>
+            <label for="salary">Stipendio (&euro;) <span class="text-danger">*</span></label>
+            <input id="salary" type="number" name="salary" step="0.01" min="0" class="form-control <?php echo $salary_err ? 'is-invalid' : ''; ?>" placeholder="25000.00" value="<?php echo htmlspecialchars($salary); ?>" required>
+            <?php if ($salary_err): ?><span class="invalid-feedback d-block"><?php echo htmlspecialchars($salary_err); ?></span><?php endif; ?>
         </div>
         <div class="form-group">
-            <label>Oppure carica un'immagine (opzionale)</label>
-            <input type="file" name="immagine" accept="image/*" class="form-control-file" onchange="uploadImage(this)">
-            <img id="previewImg" class="preview-img" alt="Anteprima">
-            <input type="hidden" name="image_uploaded" id="image_uploaded" value="">
+            <label for="imageInput">Indirizzo immagine (facoltativo)</label>
+            <input type="text" name="image" id="imageInput" class="form-control <?php echo $image_err ? 'is-invalid' : ''; ?>" placeholder="https://…" value="<?php echo htmlspecialchars($image); ?>" oninput="previewImageUrl(this.value)">
+            <?php if ($image_err): ?><span class="invalid-feedback d-block"><?php echo htmlspecialchars($image_err); ?></span><?php endif; ?>
         </div>
-        <input type="submit" class="btn btn-primary" value="Salva">
-        <a href="index.php" class="btn btn-secondary ml-2">Annulla</a>
+        <div class="form-group">
+            <label for="imageFile">Oppure carica una foto</label>
+            <input type="file" id="imageFile" accept="image/jpeg,image/png,image/gif,image/webp" class="form-control-file" onchange="uploadImage(this)">
+            <small class="form-text text-muted">JPEG, PNG, GIF o WEBP (massimo 2 MB).</small>
+        </div>
+        <div class="d-flex flex-wrap align-items-center mt-4">
+            <button type="submit" class="btn btn-primary"><i class="fa fa-heart" aria-hidden="true"></i> Salva profilo</button>
+            <a href="index.php" class="btn btn-outline-secondary ml-2">Annulla</a>
+        </div>
     </form>
 </div>
 <script>
+function showImageFallback(){
+    document.getElementById('previewImg').hidden = true;
+    document.getElementById('previewFallback').hidden = false;
+}
+function previewImageUrl(value){
+    const image = document.getElementById('previewImg');
+    let url = value.trim();
+    if(!url){ showImageFallback(); return; }
+    if(/^http:\/\//i.test(url)) url = url.replace(/^http:/i, 'https:');
+    image.hidden = false;
+    document.getElementById('previewFallback').hidden = true;
+    image.src = url;
+}
 function uploadImage(input){
-    if(input.files && input.files[0]){
-        const fd = new FormData();
-        fd.append("immagine", input.files[0]);
-        fetch("upload.php", {method:"POST", body:fd})
-        .then(r=>r.json()).then(data=>{
-            if(data.success){
-                document.getElementById("image_uploaded").value = data.path;
-                document.querySelector("input[name=image]").value = data.path;
-                const img=document.getElementById("previewImg");
-                img.src=data.path; img.style.display="block";
-            }else{ alert(data.error || "Errore caricamento"); }
-        }).catch(()=>alert("Errore caricamento."));
-    }
+    if(!input.files || !input.files[0]) return;
+    const formData = new FormData();
+    formData.append('immagine', input.files[0]);
+    fetch('upload.php', {method:'POST', body:formData})
+      .then(async response => ({ok:response.ok, data:await response.json()}))
+      .then(result => {
+        if(!result.ok || !result.data.success){ alert(result.data.error || 'Errore durante il caricamento.'); return; }
+        document.getElementById('imageInput').value = result.data.path;
+        previewImageUrl(result.data.path);
+      })
+      .catch(() => alert('Errore durante il caricamento. Riprova.'));
 }
 </script>
 <?php require_once 'footer.php'; ?>

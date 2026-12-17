@@ -13,7 +13,14 @@ $errors = [
     'auth'  => 'Accesso richiesto per importare dati.',
 ];
 if(isset($_GET['imported'])){
-    echo '<div class="flash flash-ok">' . (int) $_GET['imported'] . ' profili aggiunti alla collezione. &hearts;</div>';
+    $skipped = isset($_GET['skipped']) ? (int) $_GET['skipped'] : 0;
+    $importMessage = (int) $_GET['imported'] . ' profili aggiunti alla collezione.';
+    if ($skipped > 0) $importMessage .= ' ' . $skipped . ' righe non valide ignorate.';
+    echo '<div class="flash flash-ok">' . $importMessage . ' &hearts;</div>';
+} elseif(isset($_GET['saved'])){
+    echo '<div class="flash flash-ok">Modifiche salvate con successo. &hearts;</div>';
+} elseif(isset($_GET['deleted'])){
+    echo '<div class="flash flash-ok">Profilo eliminato dalla collezione.</div>';
 } elseif(isset($_GET['import_error']) && isset($errors[$_GET['import_error']])){
     echo '<div class="flash flash-err">' . $errors[$_GET['import_error']] . '</div>';
 }
@@ -87,12 +94,14 @@ $isLogged = !empty($_SESSION['user_id']);
             <?php
                 $img = trim($row['image'] ?? '');
                 $imageUrl = $img !== '' ? $img : 'https://i.pravatar.cc/600?u=' . urlencode($row['name']) . (int) $row['id'];
+                if (stripos($imageUrl, 'http://') === 0) $imageUrl = 'https://' . substr($imageUrl, 7);
                 $employeeId = (int) $row['id'];
                 $employeeName = (string) $row['name'];
             ?>
             <article class="lover-card">
                 <a class="lover-photo" href="read.php?id=<?php echo $employeeId; ?>" aria-label="Apri il profilo di <?php echo htmlspecialchars($employeeName); ?>">
-                    <img src="<?php echo htmlspecialchars($imageUrl); ?>" alt="Foto di <?php echo htmlspecialchars($employeeName); ?>" loading="lazy">
+                    <img src="<?php echo htmlspecialchars($imageUrl); ?>" alt="Foto di <?php echo htmlspecialchars($employeeName); ?>" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+                    <span class="photo-fallback" hidden aria-label="Immagine non disponibile"><i class="fa fa-heart-o" aria-hidden="true"></i></span>
                     <span class="photo-heart" aria-hidden="true">♥</span>
                 </a>
                 <div class="lover-info">

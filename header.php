@@ -59,6 +59,8 @@ $isLoggedIn = !empty($_SESSION['user_id']);
         .lover-photo{ position:relative; display:block; overflow:hidden; aspect-ratio:4/3; background:linear-gradient(135deg,#f9e3eb,#f8edf1); }
         .lover-photo img{ display:block; width:100%; height:100%; object-fit:cover; transition:transform .45s cubic-bezier(.2,.7,.2,1); }
         .lover-card:hover .lover-photo img{ transform:scale(1.07); }
+        .photo-fallback{ position:absolute; inset:0; display:grid; place-items:center; background:linear-gradient(145deg,#fae8ef,#f4dce6); color:#d985a3; font-size:3rem; }
+        .photo-fallback[hidden],.image-fallback[hidden]{ display:none!important; }
         .photo-heart{ position:absolute; top:13px; right:13px; display:grid; width:36px; height:36px; place-items:center; border:1px solid rgba(255,255,255,.72); border-radius:50%; background:rgba(255,255,255,.88); color:var(--accent); font-size:1rem; box-shadow:0 4px 14px rgba(58,30,42,.13); }
         .lover-info{ padding:17px 18px 16px; }
         .lover-heading{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
@@ -85,12 +87,30 @@ $isLoggedIn = !empty($_SESSION['user_id']);
         .pager .disabled{ color:#c6b8bf; }
         .form-card{ max-width:36rem; margin:1rem auto 2rem; padding:clamp(1.25rem,4vw,2rem); border:1px solid var(--line); border-radius:16px; background:#fff; box-shadow:0 9px 26px rgba(112,63,82,.07); }
         .form-card h4{ margin-bottom:1.25rem; font-weight:700; letter-spacing:-.025em; }
+        .detail-card{ display:grid; grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr); gap:clamp(22px,4vw,42px); max-width:920px; margin:0 auto 2rem; padding:clamp(18px,3vw,30px); border:1px solid var(--line); border-radius:18px; background:#fff; box-shadow:0 9px 26px rgba(112,63,82,.07); }
+        .detail-photo,.edit-image-preview{ position:relative; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:linear-gradient(145deg,#fae8ef,#f4dce6); }
+        .detail-photo{ min-height:300px; aspect-ratio:4/3; }
+        .detail-photo img,.edit-image-preview img{ display:block; width:100%; height:100%; object-fit:cover; }
+        .image-fallback{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:linear-gradient(145deg,#fae8ef,#f4dce6); color:#d985a3; text-align:center; }
+        .image-fallback i{ font-size:2.5rem; }
+        .image-fallback small{ color:var(--muted); font-size:.8rem; }
+        .detail-info{ align-self:center; min-width:0; }
+        .detail-kicker{ margin-bottom:8px; color:var(--accent); font-size:.75rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; }
+        .detail-info h3{ margin:0 0 22px; overflow-wrap:anywhere; font-size:clamp(1.65rem,3vw,2.2rem); font-weight:750; letter-spacing:-.045em; }
+        .detail-list{ margin:0 0 24px; }
+        .detail-list > div{ padding:13px 0; border-top:1px solid #f5e9ee; }
+        .detail-list dt{ margin-bottom:4px; color:var(--muted); font-size:.75rem; font-weight:650; letter-spacing:.06em; text-transform:uppercase; }
+        .detail-list dd{ margin:0; overflow-wrap:anywhere; font-size:1rem; font-weight:600; }
+        .detail-actions{ display:flex; flex-wrap:wrap; gap:9px; }
+        .edit-image-preview{ width:100%; max-width:420px; aspect-ratio:16/10; margin:0 0 1rem; }
+        .edit-image-preview .image-fallback{ padding:16px; }
         .form-control{ border-color:#ecdce3; border-radius:8px; }
         .form-group label{ font-size:.9rem; font-weight:600; }
         .is-invalid{ border-color:#c53d35; }
         .invalid-feedback{ color:#c53d35; font-size:.85rem; }
         .preview-img{ max-width:180px; max-height:180px; margin-top:.75rem; border:1px solid var(--line); border-radius:12px; display:none; object-fit:cover; }
-        @media(max-width:900px){ .profiles-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; } }
+        .csv-example{ overflow:auto; padding:.8rem; border:1px solid var(--line); border-radius:9px; background:#fff8fb; color:var(--ink); font-size:.82rem; }
+        @media(max-width:900px){ .profiles-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; } .detail-card{ grid-template-columns:1fr; max-width:620px; } .detail-photo{ min-height:0; max-height:430px; } }
         @media(max-width:620px){
             .wrapper{ padding:0 16px 36px; }
             .brand{ margin-top:22px; }
