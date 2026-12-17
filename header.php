@@ -91,6 +91,17 @@ $isLoggedIn = !empty($_SESSION['user_id']);
         .pager .disabled{ color:#68716e; }
         .form-card{ max-width:36rem; margin:1rem auto 2rem; padding:clamp(1.25rem,4vw,2rem); border:1px solid var(--line); border-radius:16px; background:var(--paper); box-shadow:0 10px 28px rgba(0,0,0,.18); }
         .form-card h4{ margin-bottom:1.25rem; font-weight:700; letter-spacing:-.025em; }
+        .regex-demo{ margin:0 0 1.25rem; padding:1rem; border:1px solid #6b4841; border-left:3px solid var(--accent); border-radius:10px; background:#1d2224; }
+        .regex-heading{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+        .regex-heading h5{ margin:0; color:var(--ink); font-size:.95rem; font-weight:700; }
+        .regex-heading i{ margin-right:5px; color:#f08a7f; }
+        .regex-badge{ flex:none; padding:4px 7px; border:1px solid #76504b; border-radius:5px; color:#f08a7f; font-size:.62rem; font-weight:750; letter-spacing:.08em; }
+        .regex-demo p{ margin:0 0 10px; color:var(--muted); font-size:.8rem; line-height:1.5; }
+        .regex-demo code{ color:var(--metal); }
+        .regex-rule{ display:grid; grid-template-columns:100px minmax(0,1fr); align-items:center; gap:6px 10px; padding:9px 0; border-top:1px solid #343a3c; }
+        .regex-rule strong{ color:var(--ink); font-size:.8rem; }
+        .regex-rule code{ overflow-wrap:anywhere; color:#e4c77e; font-family:Consolas,Monaco,monospace; font-size:.76rem; }
+        .regex-rule small{ grid-column:1/-1; color:var(--muted); font-size:.75rem; }
         .detail-card{ display:grid; grid-template-columns:minmax(260px,.9fr) minmax(0,1.1fr); gap:clamp(22px,4vw,42px); max-width:920px; margin:0 auto 2rem; padding:clamp(18px,3vw,30px); border:1px solid var(--line); border-radius:18px; background:var(--paper); box-shadow:0 10px 28px rgba(0,0,0,.18); }
         .detail-photo,.edit-image-preview{ position:relative; overflow:hidden; border:1px solid var(--line); border-radius:14px; background:linear-gradient(145deg,#31383a,#262b2d); }
         .detail-photo{ min-height:300px; aspect-ratio:4/3; }
