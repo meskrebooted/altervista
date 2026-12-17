@@ -27,7 +27,7 @@ if(isset($_GET['imported'])){
     echo '<div class="flash flash-err">' . $errors[$_GET['import_error']] . '</div>';
 }
 
-$perPage = 10;
+$perPage = 12;
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 $where  = '';
 $types  = '';
